@@ -1,7 +1,7 @@
 <view wx:if="{{visible}}" class="poster-mask" bindtap="onClose">
   <view class="poster-sheet" catchtap="noop">
     <view class="poster-header">
-      <text class="poster-title">体测成绩分享卡片</text>
+      <text class="poster-title">成绩卡片</text>
       <text class="poster-close" bindtap="onClose">关闭</text>
     </view>
 
@@ -23,8 +23,6 @@
         show-menu-by-longpress="{{true}}"
       />
     </view>
-
-    <view class="poster-privacy-tip">已自动隐藏具体身高、体重等隐私数据，支持长按保存或转发好友</view>
 
     <view class="poster-actions">
       <button class="btn-secondary poster-btn" open-type="share">发给微信好友</button>

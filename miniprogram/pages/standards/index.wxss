@@ -1,12 +1,5 @@
-.go-calc-pill {
-  padding: 10rpx 22rpx;
-  border-radius: 999rpx;
-  background: #ecfdf5;
-  color: #059669;
-  font-size: 24rpx;
-  font-weight: 700;
-  flex-shrink: 0;
-  white-space: nowrap;
+.selector-card {
+  padding: 20rpx;
 }
 
 .selector-row {

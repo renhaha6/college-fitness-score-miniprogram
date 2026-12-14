@@ -243,8 +243,8 @@ Page({
             : formatItemValue(item.key, item.nextTierThreshold, gender);
         const label =
           item.nextTierScore > 100
-            ? `附加 +${item.nextTierScore - 100} 分需 ${threshText}`
-            : `下一档 ${item.nextTierScore} 分需 ${threshText}`;
+            ? `附加 +${item.nextTierScore - 100} 需 ${threshText}`
+            : `${item.nextTierScore} 分需 ${threshText}`;
         nextHints[item.key] = label;
       } else {
         nextHints[item.key] = '';

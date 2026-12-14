@@ -327,12 +327,15 @@
 }
 
 .sign-toggle {
-  padding: 8rpx 16rpx;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
   border-radius: 12rpx;
   background: #ecfdf5;
   color: #059669;
-  font-size: 24rpx;
-  font-weight: 700;
+  font-size: 32rpx;
+  font-weight: 800;
   flex-shrink: 0;
 }
 
@@ -341,24 +344,17 @@
   color: #dc2626;
 }
 
-.item-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 10rpx;
-}
-
-.item-hint {
-  font-size: 22rpx;
-  color: #6b7280;
-}
-
-.item-std-link {
-  font-size: 22rpx;
+.std-inline-link {
+  font-size: 21rpx;
   color: #059669;
   font-weight: 600;
-  flex-shrink: 0;
-  margin-left: 12rpx;
+  padding: 2rpx 6rpx;
+}
+
+.item-live-hint {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #6b7280;
 }
 
 .field-error {
@@ -382,22 +378,22 @@
 .quick-tile {
   background: #f8fafc;
   border: 1rpx solid #e8eef2;
-  border-radius: 20rpx;
-  padding: 22rpx;
+  border-radius: 18rpx;
+  padding: 22rpx 24rpx;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .quick-tile-title {
-  font-size: 28rpx;
-  font-weight: 700;
+  font-size: 27rpx;
+  font-weight: 600;
   color: #111827;
 }
 
-.quick-tile-desc {
-  font-size: 22rpx;
-  color: #6b7280;
-  margin-top: 6rpx;
+.quick-tile-arrow {
+  font-size: 30rpx;
+  color: #9ca3af;
 }
 
 /* 保存弹窗 */

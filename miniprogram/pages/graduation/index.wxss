@@ -295,10 +295,9 @@
 }
 
 .policy-list {
-  margin-top: 12rpx;
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .policy-item {

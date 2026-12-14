@@ -293,13 +293,13 @@ Page({
       endurance: '20%',
     };
     const placeholders: Record<StandardItemKey, string> = {
-      bmi: '如 21.5',
-      vitalCapacity: gender === 'male' ? '如 4300' : '如 3000',
-      run50m: gender === 'male' ? '如 7.5' : '如 8.5',
-      sitAndReach: '如 15.0 或 -0.5',
-      standingLongJump: gender === 'male' ? '如 235' : '如 175',
-      strength: gender === 'male' ? '如 12' : '如 42',
-      endurance: `如 3:55 或 4'10"`,
+      bmi: '21.5',
+      vitalCapacity: gender === 'male' ? '4300' : '3000',
+      run50m: gender === 'male' ? '7.5' : '8.5',
+      sitAndReach: '15.0',
+      standingLongJump: gender === 'male' ? '235' : '175',
+      strength: gender === 'male' ? '12' : '42',
+      endurance: '3:55',
     };
     const itemMetaList = ALL_STANDARD_ITEM_KEYS.map((key) => ({
       key,

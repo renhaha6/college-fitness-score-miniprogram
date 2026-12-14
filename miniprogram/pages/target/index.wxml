@@ -1,38 +1,32 @@
 <view class="page-container">
-  <!-- 顶部介绍与草稿同步 -->
+  <!-- 人群切换与草稿导入 -->
   <view class="card target-intro-card">
-    <view class="card-title-row">
-      <view class="card-title-main">
-        <text class="card-title">目标分数倒推模拟器</text>
-        <text class="card-subtitle">锁定已测成绩，反算剩余项目需要达到什么档位</text>
-      </view>
-      <text class="reset-link" bindtap="onResetAll">重置</text>
-    </view>
-
-    <view class="selector-row">
-      <view class="segment-group gender-seg">
-        <view
-          class="segment-item {{gender === 'male' ? 'active' : ''}}"
-          data-gender="male"
-          bindtap="onSelectGender"
-        >男生</view>
-        <view
-          class="segment-item {{gender === 'female' ? 'active' : ''}}"
-          data-gender="female"
-          bindtap="onSelectGender"
-        >女生</view>
-      </view>
-      <view class="segment-group grade-seg">
-        <view
-          class="segment-item {{gradeGroup === 'freshman_sophomore' ? 'active' : ''}}"
-          data-group="freshman_sophomore"
-          bindtap="onSelectGradeGroup"
-        >大一 / 大二</view>
-        <view
-          class="segment-item {{gradeGroup === 'junior_senior' ? 'active' : ''}}"
-          data-group="junior_senior"
-          bindtap="onSelectGradeGroup"
-        >大三 / 大四</view>
+    <view class="selector-bar">
+      <view class="selector-row">
+        <view class="segment-group gender-seg">
+          <view
+            class="segment-item {{gender === 'male' ? 'active' : ''}}"
+            data-gender="male"
+            bindtap="onSelectGender"
+          >男生</view>
+          <view
+            class="segment-item {{gender === 'female' ? 'active' : ''}}"
+            data-gender="female"
+            bindtap="onSelectGender"
+          >女生</view>
+        </view>
+        <view class="segment-group grade-seg">
+          <view
+            class="segment-item {{gradeGroup === 'freshman_sophomore' ? 'active' : ''}}"
+            data-group="freshman_sophomore"
+            bindtap="onSelectGradeGroup"
+          >大一 / 大二</view>
+          <view
+            class="segment-item {{gradeGroup === 'junior_senior' ? 'active' : ''}}"
+            data-group="junior_senior"
+            bindtap="onSelectGradeGroup"
+          >大三 / 大四</view>
+        </view>
       </view>
     </view>
 
@@ -40,14 +34,14 @@
       wx:if="{{hasCalcDraft}}"
       class="btn-secondary sync-btn"
       bindtap="onImportFromCalculator"
-    >一键导入算分页已填成绩并锁定</button>
+    >导入算分页已填成绩并锁定</button>
   </view>
 
   <!-- 目标总分设定 -->
   <view class="card">
     <view class="card-title-row">
-      <text class="card-title">1. 设定目标总分</text>
-      <text class="target-now tabular-num">当前目标：{{targetScore}} 分</text>
+      <text class="card-title">目标总分</text>
+      <text class="target-now tabular-num">{{targetScore}} 分</text>
     </view>
 
     <view class="preset-chips">
@@ -62,69 +56,63 @@
 
     <view class="custom-target-row">
       <view class="custom-input-wrap">
-        <text class="custom-label">自定义目标（0~120）</text>
+        <text class="custom-label">自定义</text>
         <input
           class="custom-input tabular-num"
           type="digit"
-          placeholder="如 75.5"
+          placeholder="0 ~ 120"
           value="{{customTargetInput}}"
           bindinput="onCustomTargetInput"
         />
       </view>
       <view wx:if="{{customTargetError}}" class="inline-err">{{customTargetError}}</view>
       <view class="bonus-toggle-row">
-        <text class="bonus-label">附加分参与倒推</text>
+        <text class="bonus-label">计入附加分</text>
         <switch checked="{{allowBonus}}" color="#059669" bindchange="onToggleBonus" />
       </view>
     </view>
   </view>
 
-  <!-- 倒推结果核心面板（置顶可视，改完输入即时看到方案变化） -->
+  <!-- 倒推结果核心面板 -->
   <view class="card result-card">
     <view class="card-title-row">
-      <text class="card-title">倒推结果</text>
-      <text wx:if="{{prediction.status === 'feasible'}}" class="badge badge-excellent">目标可达</text>
-      <text wx:elif="{{prediction.status === 'already_reached'}}" class="badge badge-good">已达目标</text>
-      <text wx:elif="{{prediction.status === 'unreachable'}}" class="badge badge-fail">当前不可达</text>
+      <text class="card-title">倒推方案</text>
+      <text wx:if="{{prediction.status === 'feasible'}}" class="badge badge-excellent">可达</text>
+      <text wx:elif="{{prediction.status === 'already_reached'}}" class="badge badge-good">已达标</text>
+      <text wx:elif="{{prediction.status === 'unreachable'}}" class="badge badge-fail">不可达</text>
       <text wx:elif="{{prediction.status === 'invalid_request'}}" class="badge badge-fail">参数有误</text>
     </view>
 
     <view class="kpi-grid">
       <view class="kpi-item">
-        <text class="kpi-label">已锁项目贡献</text>
+        <text class="kpi-label">已锁得分</text>
         <text class="kpi-val tabular-num">{{lockedTotalText}}</text>
       </view>
       <view class="kpi-item">
-        <text class="kpi-label">还需贡献分</text>
+        <text class="kpi-label">还需</text>
         <text class="kpi-val accent tabular-num">{{neededText}}</text>
       </view>
       <view class="kpi-item">
-        <text class="kpi-label">理论最高可达</text>
+        <text class="kpi-label">最高可达</text>
         <text class="kpi-val tabular-num">{{theoreticalMaxText}}</text>
       </view>
     </view>
 
     <!-- 状态 0：约束/目标参数无效 -->
     <view wx:if="{{prediction.status === 'invalid_request'}}" class="status-box fail">
-      <text class="status-title">请修正输入参数</text>
       <text class="status-body">{{prediction.error}}</text>
     </view>
 
     <!-- 状态 A：已达目标 -->
     <block wx:elif="{{prediction.status === 'already_reached'}}">
       <view class="status-box good">
-        <text class="status-title">已测项目贡献分已满足 {{targetScore}} 分目标</text>
+        <text class="status-title">已满足 {{targetScore}} 分目标</text>
         <text class="status-body">{{prediction.remainingMandatoryReminder}}</text>
       </view>
       <view class="plan-card" wx:if="{{planViews.length > 0}}" wx:for="{{planViews}}" wx:key="id" wx:for-item="plan">
         <view class="plan-head">
-          <view class="plan-title-wrap">
-            <text class="plan-title">{{plan.title}}</text>
-            <text class="plan-desc">{{plan.description}}</text>
-          </view>
-          <view class="plan-badge-col">
-            <text class="plan-verified tabular-num">核验 {{plan.verifiedTotalText}} 分</text>
-          </view>
+          <text class="plan-title">{{plan.title}}</text>
+          <text class="plan-verified tabular-num">{{plan.verifiedTotalText}} 分</text>
         </view>
         <view class="plan-item-row" wx:for="{{plan.items}}" wx:key="key" wx:for-item="it">
           <view class="plan-item-left">
@@ -133,7 +121,7 @@
           </view>
           <view class="plan-item-right">
             <text class="plan-item-score tabular-num">{{it.standardScore}}分</text>
-            <text class="plan-item-contrib tabular-num">贡献 {{it.contributionText}}</text>
+            <text class="plan-item-contrib tabular-num">+{{it.contributionText}}</text>
           </view>
         </view>
       </view>
@@ -141,15 +129,15 @@
 
     <!-- 状态 B：目标不可达 -->
     <view wx:elif="{{prediction.status === 'unreachable'}}" class="status-box fail">
-      <text class="status-title">当前条件下无法达到 {{targetScore}} 分（差 {{shortfallText}} 分）</text>
-      <text class="status-body">按您当前锁定成绩及能力约束，全部项目最高可达 {{theoreticalMaxText}} 分。可尝试放宽能力范围、开启附加分或适当调整目标总分。</text>
+      <text class="status-title">差 {{shortfallText}} 分，当前不可达</text>
+      <text class="status-body">最高可达 {{theoreticalMaxText}} 分，可放宽范围或调整目标。</text>
     </view>
 
     <!-- 不可达时的理论最高参考组合 -->
     <view wx:if="{{prediction.status === 'unreachable' && maxPlanView}}" class="plan-card">
       <view class="plan-head">
         <text class="plan-title">{{maxPlanView.title}}</text>
-        <text class="plan-verified tabular-num">理论最高 {{maxPlanView.verifiedTotalText}} 分</text>
+        <text class="plan-verified tabular-num">{{maxPlanView.verifiedTotalText}} 分</text>
       </view>
       <view class="plan-item-row" wx:for="{{maxPlanView.items}}" wx:key="key">
         <view class="plan-item-left">
@@ -158,7 +146,7 @@
         </view>
         <view class="plan-item-right">
           <text class="plan-item-score tabular-num">{{item.standardScore}}分{{item.bonusScore > 0 ? ' +' + item.bonusScore : ''}}</text>
-          <text class="plan-item-contrib tabular-num">贡献 {{item.contributionText}}</text>
+          <text class="plan-item-contrib tabular-num">+{{item.contributionText}}</text>
         </view>
       </view>
     </view>
@@ -167,12 +155,9 @@
     <block wx:if="{{prediction.status === 'feasible'}}">
       <view class="plan-card" wx:for="{{planViews}}" wx:key="id" wx:for-item="plan">
         <view class="plan-head">
-          <view class="plan-title-wrap">
-            <text class="plan-title">{{plan.title}}</text>
-            <text class="plan-desc">{{plan.description}}</text>
-          </view>
+          <text class="plan-title">{{plan.title}}</text>
           <view class="plan-badge-col">
-            <text class="plan-verified tabular-num">核验 {{plan.verifiedTotalText}} 分</text>
+            <text class="plan-verified tabular-num">{{plan.verifiedTotalText}} 分</text>
             <text class="plan-sub-score tabular-num">标准 {{plan.verifiedStandardText}}{{plan.verifiedBonus > 0 ? ' + 加分 ' + plan.verifiedBonus : ''}}</text>
           </view>
         </view>
@@ -187,24 +172,20 @@
           </view>
           <view class="plan-item-right">
             <text class="plan-item-score tabular-num">{{it.standardScore}}分{{it.bonusScore > 0 ? ' +' + it.bonusScore : ''}}</text>
-            <text class="plan-item-contrib tabular-num">贡献 {{it.contributionText}}</text>
+            <text class="plan-item-contrib tabular-num">+{{it.contributionText}}</text>
           </view>
         </view>
       </view>
 
-      <view class="algo-note">
-        以上全部方案均严格基于官方离散评分档位通过动态规划枚举生成，并经正向评分引擎逐条复算校验；不同方案仅反映分档分配策略差异，不构成运动处方。
-      </view>
+      <view class="algo-note">按官方离散档位测算并经正向复算，非运动处方</view>
     </block>
   </view>
 
   <!-- 7 项锁定 / 优先 / 能力范围配置区 -->
   <view class="card">
     <view class="card-title-row">
-      <view class="card-title-main">
-        <text class="card-title">2. 锁定已测项目 &amp; 设置剩余约束</text>
-        <text class="card-subtitle">点右侧切换「已测锁定 / 待倒推」；未测项可设优先冲分与能力区间</text>
-      </view>
+      <text class="card-title">各项目设置</text>
+      <text class="reset-link" bindtap="onResetAll">重置</text>
     </view>
 
     <view class="item-config-block" wx:for="{{itemMetaList}}" wx:key="key">
@@ -216,10 +197,16 @@
         <view class="config-actions">
           <text
             wx:if="{{!lockedMap[item.key]}}"
+            class="chip-btn {{constraints[item.key].expectedText || constraints[item.key].minText || constraints[item.key].maxText ? 'range-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onToggleConstraintPanel"
+          >{{constraints[item.key].expanded ? '收起' : constraints[item.key].expectedText || constraints[item.key].minText || constraints[item.key].maxText ? '已设范围' : '范围'}}</text>
+          <text
+            wx:if="{{!lockedMap[item.key]}}"
             class="chip-btn {{priorityMap[item.key] ? 'priority-on' : ''}}"
             data-key="{{item.key}}"
             bindtap="onTogglePriority"
-          >{{priorityMap[item.key] ? '★ 优先冲分' : '设为优先'}}</text>
+          >{{priorityMap[item.key] ? '★ 优先' : '优先'}}</text>
           <text
             class="chip-btn {{lockedMap[item.key] ? 'locked-on' : ''}}"
             data-key="{{item.key}}"
@@ -255,7 +242,7 @@
           <input
             class="mini-input tabular-num"
             type="digit"
-            placeholder="坐位体前屈 cm"
+            placeholder="cm"
             value="{{form.sitAndReachAbs}}"
             data-key="sitAndReach"
             data-field="sitAndReachAbs"
@@ -266,7 +253,7 @@
           <input
             class="mini-input tabular-num"
             type="number"
-            placeholder="分（如 4）"
+            placeholder="分"
             value="{{form.enduranceMin}}"
             data-key="endurance"
             data-field="enduranceMin"
@@ -275,7 +262,7 @@
           <input
             class="mini-input tabular-num"
             type="number"
-            placeholder="秒（0~59）"
+            placeholder="秒"
             value="{{form.enduranceSec}}"
             data-key="endurance"
             data-field="enduranceSec"
@@ -286,7 +273,7 @@
           <input
             class="mini-input tabular-num"
             type="{{item.key === 'run50m' ? 'digit' : 'number'}}"
-            placeholder="输入实测成绩（{{item.constraintPlaceholder}}）"
+            placeholder="{{item.constraintPlaceholder}}"
             value="{{form[item.key]}}"
             data-key="{{item.key}}"
             data-field="{{item.key}}"
@@ -296,52 +283,45 @@
         <view wx:if="{{lockedErrors[item.key]}}" class="inline-err">{{lockedErrors[item.key]}}</view>
       </view>
 
-      <!-- 待倒推：可选展开能力范围/预期成绩 -->
-      <view wx:else class="unlocked-constraint-area">
-        <view class="constraint-toggle-row" data-key="{{item.key}}" bindtap="onToggleConstraintPanel">
-          <text class="constraint-toggle-text">{{constraints[item.key].expectedText || constraints[item.key].minText || constraints[item.key].maxText ? '已设能力约束（点击调整）' : '可选：设置预期成绩或能力范围'}}</text>
-          <text class="constraint-arrow">{{constraints[item.key].expanded ? '收起 ▲' : '展开 ▼'}}</text>
+      <!-- 待倒推：展开的能力范围/预期编辑器 -->
+      <view wx:elif="{{constraints[item.key].expanded}}" class="constraint-editor">
+        <view class="constraint-field">
+          <text class="cf-label">预期值</text>
+          <input
+            class="mini-input"
+            placeholder="{{item.constraintPlaceholder}}"
+            value="{{constraints[item.key].expectedText}}"
+            data-key="{{item.key}}"
+            data-field="expectedText"
+            bindinput="onConstraintInput"
+          />
         </view>
-
-        <view wx:if="{{constraints[item.key].expanded}}" class="constraint-editor">
-          <view class="constraint-field">
-            <text class="cf-label">固定预期值（优先于范围）</text>
+        <view class="dual-row">
+          <view class="constraint-field half">
+            <text class="cf-label">{{item.key === 'run50m' || item.key === 'endurance' ? '最快' : '下限'}}</text>
             <input
               class="mini-input"
               placeholder="{{item.constraintPlaceholder}}"
-              value="{{constraints[item.key].expectedText}}"
+              value="{{constraints[item.key].minText}}"
               data-key="{{item.key}}"
-              data-field="expectedText"
+              data-field="minText"
               bindinput="onConstraintInput"
             />
           </view>
-          <view class="dual-row">
-            <view class="constraint-field half">
-              <text class="cf-label">{{item.key === 'run50m' || item.key === 'endurance' ? '最快可达' : '下限'}}</text>
-              <input
-                class="mini-input"
-                placeholder="{{item.constraintPlaceholder}}"
-                value="{{constraints[item.key].minText}}"
-                data-key="{{item.key}}"
-                data-field="minText"
-                bindinput="onConstraintInput"
-              />
-            </view>
-            <view class="constraint-field half">
-              <text class="cf-label">{{item.key === 'run50m' || item.key === 'endurance' ? '最慢预期' : '上限'}}</text>
-              <input
-                class="mini-input"
-                placeholder="{{item.constraintPlaceholder}}"
-                value="{{constraints[item.key].maxText}}"
-                data-key="{{item.key}}"
-                data-field="maxText"
-                bindinput="onConstraintInput"
-              />
-            </view>
+          <view class="constraint-field half">
+            <text class="cf-label">{{item.key === 'run50m' || item.key === 'endurance' ? '最慢' : '上限'}}</text>
+            <input
+              class="mini-input"
+              placeholder="{{item.constraintPlaceholder}}"
+              value="{{constraints[item.key].maxText}}"
+              data-key="{{item.key}}"
+              data-field="maxText"
+              bindinput="onConstraintInput"
+            />
           </view>
-          <view wx:if="{{constraintErrors[item.key]}}" class="inline-err">{{constraintErrors[item.key]}}</view>
-          <text class="clear-constraint-btn" data-key="{{item.key}}" bindtap="onClearConstraint">清除此项约束</text>
         </view>
+        <view wx:if="{{constraintErrors[item.key]}}" class="inline-err">{{constraintErrors[item.key]}}</view>
+        <text class="clear-constraint-btn" data-key="{{item.key}}" bindtap="onClearConstraint">清除</text>
       </view>
     </view>
   </view>

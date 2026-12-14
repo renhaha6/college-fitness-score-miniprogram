@@ -1,20 +1,9 @@
 <view class="page-container">
-  <!-- 顶部品牌与核心定位 -->
-  <view class="hero-header">
-    <view class="brand-row">
-      <image class="brand-logo" src="/assets/brand/logo-144.png" mode="aspectFit" />
-      <view class="brand-copy">
-        <text class="brand-title">{{brandName}}</text>
-        <text class="brand-sub">国家学生体质健康标准（2014年修订）· 免登录即开即用</text>
-      </view>
-    </view>
-  </view>
-
   <!-- 草稿恢复提醒条 -->
   <view wx:if="{{hasDraftToRestore}}" class="draft-banner">
-    <text class="draft-text">检测到上次未清空的录入草稿</text>
+    <text class="draft-text">有上次未清空的草稿</text>
     <view class="draft-actions">
-      <text class="draft-restore" bindtap="onRestoreDraft">恢复草稿</text>
+      <text class="draft-restore" bindtap="onRestoreDraft">恢复</text>
       <text class="draft-close" bindtap="onDismissDraftBanner">忽略</text>
     </view>
   </view>
@@ -63,7 +52,7 @@
 
       <view class="summary-metrics">
         <view class="summary-title-row">
-          <text class="summary-heading">{{result && result.isComplete ? '学年体测总分' : '已测项目累计分'}}</text>
+          <text class="summary-heading">{{result && result.isComplete ? '学年总分' : '已测累计分'}}</text>
           <text
             wx:if="{{result && result.isComplete}}"
             class="badge badge-{{result.grade}}"
@@ -73,39 +62,28 @@
 
         <view class="metric-grid">
           <view class="metric-box">
-            <text class="metric-label">标准分(满100)</text>
+            <text class="metric-label">标准分</text>
             <text class="metric-value tabular-num">{{standardScoreText}}</text>
           </view>
           <view class="metric-box">
-            <text class="metric-label">附加分(满20)</text>
+            <text class="metric-label">附加分</text>
             <text class="metric-value accent tabular-num">+{{result ? result.bonusScore : 0}}</text>
           </view>
         </view>
 
         <view wx:if="{{result && result.isComplete && result.nextGrade}}" class="gap-tip">
-          距离 {{result.nextGrade.targetLabel}} 还差
-          <text class="gap-num tabular-num">{{result.nextGrade.gap}}</text> 分
+          距 {{result.nextGrade.targetLabel}} 差 <text class="gap-num tabular-num">{{result.nextGrade.gap}}</text> 分
         </view>
-        <view wx:elif="{{result && result.isComplete && !result.nextGrade}}" class="gap-tip success">
-          已达 120.0 满总分上限！
-        </view>
+        <view wx:elif="{{result && result.isComplete && !result.nextGrade}}" class="gap-tip success">已达 120.0 满分</view>
         <view wx:elif="{{result && result.testedCount > 0}}" class="gap-tip">
-          尚余 {{7 - result.testedCount}} 项未测，理论最高可达
-          <text class="gap-num tabular-num">{{maxPossibleText}}</text> 分
-        </view>
-        <view wx:else class="gap-tip">
-          在下方输入任意项目成绩，立即实时出分
+          余 {{7 - result.testedCount}} 项 · 最高 <text class="gap-num tabular-num">{{maxPossibleText}}</text>（非最终总分）
         </view>
       </view>
     </view>
 
-    <view wx:if="{{result && !result.isComplete && result.testedCount > 0}}" class="partial-warning">
-      提示：当前仅录入 {{result.testedCount}}/7 项，所展示分值为已测项目加权累计分，并非最终学年总分与正式等级。
-    </view>
-
     <!-- 快捷主操作 -->
     <view class="summary-actions">
-      <button class="btn-primary action-btn" bindtap="onGoTarget">倒推剩余目标</button>
+      <button class="btn-primary action-btn" bindtap="onGoTarget">倒推目标</button>
       <button class="btn-secondary action-btn" bindtap="onOpenSaveModal">保存成绩</button>
       <button class="btn-ghost action-btn-sm" bindtap="onOpenPoster">分享卡片</button>
     </view>
@@ -114,10 +92,7 @@
   <!-- 7项体测成绩录入区 -->
   <view class="card inputs-card">
     <view class="card-title-row">
-      <view class="card-title-main">
-        <text class="card-title">体测项目录入</text>
-        <text class="card-subtitle">{{demographicLabel}} · 留空=未测试，填 0=实测 0</text>
-      </view>
+      <text class="card-title">成绩录入</text>
       <text class="clear-link" bindtap="onClearForm">清空</text>
     </view>
 
@@ -125,16 +100,17 @@
     <view class="item-block">
       <view class="item-header">
         <view class="item-name-wrap">
-          <text class="item-name">体重指数（BMI）</text>
-          <text class="weight-pill">权重 15%</text>
+          <text class="item-name">BMI</text>
+          <text class="weight-pill">15%</text>
+          <navigator url="/pages/standard-detail/index?item=bmi" class="std-inline-link">标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.bmi.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.bmi.standardScore}}分</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.bmi.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.bmi.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.bmi.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.bmi.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -144,7 +120,7 @@
           <input
             class="num-input tabular-num"
             type="digit"
-            placeholder="如 175"
+            placeholder="175"
             value="{{form.heightCm}}"
             data-field="heightCm"
             bindinput="onFieldInput"
@@ -156,7 +132,7 @@
           <input
             class="num-input tabular-num"
             type="digit"
-            placeholder="如 65"
+            placeholder="65"
             value="{{form.weightKg}}"
             data-field="weightKg"
             bindinput="onFieldInput"
@@ -165,10 +141,7 @@
         </view>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">BMI：{{bmiText}}（{{bmiCategoryText}}）</text>
-        <navigator url="/pages/standard-detail/index?item=bmi" class="item-std-link">看标准 ›</navigator>
-      </view>
+      <view wx:if="{{result && result.bmi}}" class="item-live-hint tabular-num">BMI {{bmiText}} · {{bmiCategoryText}}</view>
       <view wx:if="{{result && result.items.bmi.error}}" class="field-error">{{result.items.bmi.error}}</view>
       <view wx:elif="{{result && result.items.bmi.warning}}" class="field-warn">{{result.items.bmi.warning}}</view>
     </view>
@@ -178,15 +151,16 @@
       <view class="item-header">
         <view class="item-name-wrap">
           <text class="item-name">肺活量</text>
-          <text class="weight-pill">权重 15%</text>
+          <text class="weight-pill">15%</text>
+          <navigator url="/pages/standard-detail/index?item=vitalCapacity" class="std-inline-link">标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.vitalCapacity.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.vitalCapacity.standardScore}}分</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.vitalCapacity.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.vitalCapacity.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.vitalCapacity.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.vitalCapacity.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -194,7 +168,7 @@
         <input
           class="num-input tabular-num"
           type="number"
-          placeholder="{{gender === 'male' ? '如 4300（大一二及格 3100）' : '如 3000（大一二及格 2000）'}}"
+          placeholder="{{gender === 'male' ? '4300' : '3000'}}"
           value="{{form.vitalCapacity}}"
           data-field="vitalCapacity"
           bindinput="onFieldInput"
@@ -202,10 +176,7 @@
         <text class="input-unit">ml</text>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">{{nextHints.vitalCapacity || '按整数毫升对照国家标准档位'}}</text>
-        <navigator url="/pages/standard-detail/index?item=vitalCapacity" class="item-std-link">看标准 ›</navigator>
-      </view>
+      <view wx:if="{{nextHints.vitalCapacity}}" class="item-live-hint">{{nextHints.vitalCapacity}}</view>
       <view wx:if="{{result && result.items.vitalCapacity.error}}" class="field-error">{{result.items.vitalCapacity.error}}</view>
       <view wx:elif="{{result && result.items.vitalCapacity.warning}}" class="field-warn">{{result.items.vitalCapacity.warning}}</view>
     </view>
@@ -215,15 +186,16 @@
       <view class="item-header">
         <view class="item-name-wrap">
           <text class="item-name">50米跑</text>
-          <text class="weight-pill high">权重 20%</text>
+          <text class="weight-pill high">20%</text>
+          <navigator url="/pages/standard-detail/index?item=run50m" class="std-inline-link">标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.run50m.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.run50m.standardScore}}分</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.run50m.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.run50m.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.run50m.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.run50m.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -231,7 +203,7 @@
         <input
           class="num-input tabular-num"
           type="digit"
-          placeholder="{{gender === 'male' ? '如 7.5（大一二及格 9.1）' : '如 8.5（大一二及格 10.3）'}}"
+          placeholder="{{gender === 'male' ? '7.5' : '8.5'}}"
           value="{{form.run50m}}"
           data-field="run50m"
           bindinput="onFieldInput"
@@ -239,28 +211,26 @@
         <text class="input-unit">秒</text>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">{{nextHints.run50m || '小数点后两位按非零进位至 0.1 秒'}}</text>
-        <navigator url="/pages/standard-detail/index?item=run50m" class="item-std-link">看标准 ›</navigator>
-      </view>
+      <view wx:if="{{nextHints.run50m}}" class="item-live-hint">{{nextHints.run50m}}</view>
       <view wx:if="{{result && result.items.run50m.error}}" class="field-error">{{result.items.run50m.error}}</view>
       <view wx:elif="{{result && result.items.run50m.warning}}" class="field-warn">{{result.items.run50m.warning}}</view>
     </view>
 
-    <!-- 4. 坐位体前屈（支持正负号切换，解决 iOS digit 键盘无负号痛点） -->
+    <!-- 4. 坐位体前屈 -->
     <view class="item-block">
       <view class="item-header">
         <view class="item-name-wrap">
           <text class="item-name">坐位体前屈</text>
-          <text class="weight-pill">权重 10%</text>
+          <text class="weight-pill">10%</text>
+          <navigator url="/pages/standard-detail/index?item=sitAndReach" class="std-inline-link">标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.sitAndReach.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.sitAndReach.standardScore}}分</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.sitAndReach.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.sitAndReach.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.sitAndReach.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.sitAndReach.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -268,11 +238,11 @@
         <view
           class="sign-toggle {{form.sitAndReachSign === '-' ? 'negative' : ''}}"
           bindtap="onToggleSitSign"
-        >{{form.sitAndReachSign === '-' ? '负 -' : '正 +'}}</view>
+        >{{form.sitAndReachSign}}</view>
         <input
           class="num-input tabular-num"
           type="digit"
-          placeholder="支持负数，点左侧切换 ±"
+          placeholder="15.0"
           value="{{form.sitAndReachAbs}}"
           data-field="sitAndReachAbs"
           bindinput="onFieldInput"
@@ -280,10 +250,7 @@
         <text class="input-unit">cm</text>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">{{nextHints.sitAndReach || '够不到脚蹬板时请点击左侧切换为负值'}}</text>
-        <navigator url="/pages/standard-detail/index?item=sitAndReach" class="item-std-link">看标准 ›</navigator>
-      </view>
+      <view wx:if="{{nextHints.sitAndReach}}" class="item-live-hint">{{nextHints.sitAndReach}}</view>
       <view wx:if="{{result && result.items.sitAndReach.error}}" class="field-error">{{result.items.sitAndReach.error}}</view>
     </view>
 
@@ -292,15 +259,16 @@
       <view class="item-header">
         <view class="item-name-wrap">
           <text class="item-name">立定跳远</text>
-          <text class="weight-pill">权重 10%</text>
+          <text class="weight-pill">10%</text>
+          <navigator url="/pages/standard-detail/index?item=standingLongJump" class="std-inline-link">标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.standingLongJump.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.standingLongJump.standardScore}}分</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.standingLongJump.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.standingLongJump.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.standingLongJump.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.standingLongJump.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -308,7 +276,7 @@
         <input
           class="num-input tabular-num"
           type="number"
-          placeholder="{{gender === 'male' ? '如 235（大一二及格 208）' : '如 170（大一二及格 151）'}}"
+          placeholder="{{gender === 'male' ? '235' : '170'}}"
           value="{{form.standingLongJump}}"
           data-field="standingLongJump"
           bindinput="onFieldInput"
@@ -316,10 +284,7 @@
         <text class="input-unit">cm</text>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">{{nextHints.standingLongJump || '请输入厘米整数（如 2米30 填 230）'}}</text>
-        <navigator url="/pages/standard-detail/index?item=standingLongJump" class="item-std-link">看标准 ›</navigator>
-      </view>
+      <view wx:if="{{nextHints.standingLongJump}}" class="item-live-hint">{{nextHints.standingLongJump}}</view>
       <view wx:if="{{result && result.items.standingLongJump.error}}" class="field-error">{{result.items.standingLongJump.error}}</view>
       <view wx:elif="{{result && result.items.standingLongJump.warning}}" class="field-warn">{{result.items.standingLongJump.warning}}</view>
     </view>
@@ -328,18 +293,22 @@
     <view class="item-block">
       <view class="item-header">
         <view class="item-name-wrap">
-          <text class="item-name">{{gender === 'male' ? '引体向上' : '1分钟仰卧起坐'}}</text>
-          <text class="weight-pill">权重 10%</text>
-          <text class="bonus-pill">可加分</text>
+          <text class="item-name">{{gender === 'male' ? '引体向上' : '仰卧起坐'}}</text>
+          <text class="weight-pill">10%</text>
+          <text class="bonus-pill">加分</text>
+          <navigator
+            url="/pages/standard-detail/index?item={{gender === 'male' ? 'pullUps' : 'sitUps'}}"
+            class="std-inline-link"
+          >标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.strength.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.strength.standardScore}}分</text>
             <text wx:if="{{result.items.strength.bonusScore > 0}}" class="item-bonus tabular-num">+{{result.items.strength.bonusScore}}</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.strength.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.strength.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.strength.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.strength.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -347,7 +316,7 @@
         <input
           class="num-input tabular-num"
           type="number"
-          placeholder="{{gender === 'male' ? '如 12（大一二及格 10，可填 0）' : '如 40（大一二及格 26）'}}"
+          placeholder="{{gender === 'male' ? '12' : '40'}}"
           value="{{form.strength}}"
           data-field="strength"
           bindinput="onFieldInput"
@@ -355,13 +324,7 @@
         <text class="input-unit">次</text>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">{{nextHints.strength || '超 100 分标准可获最高 +10 附加分'}}</text>
-        <navigator
-          url="/pages/standard-detail/index?item={{gender === 'male' ? 'pullUps' : 'sitUps'}}"
-          class="item-std-link"
-        >看标准 ›</navigator>
-      </view>
+      <view wx:if="{{nextHints.strength}}" class="item-live-hint">{{nextHints.strength}}</view>
       <view wx:if="{{result && result.items.strength.error}}" class="field-error">{{result.items.strength.error}}</view>
     </view>
 
@@ -370,17 +333,21 @@
       <view class="item-header">
         <view class="item-name-wrap">
           <text class="item-name">{{gender === 'male' ? '1000米跑' : '800米跑'}}</text>
-          <text class="weight-pill high">权重 20%</text>
-          <text class="bonus-pill">可加分</text>
+          <text class="weight-pill high">20%</text>
+          <text class="bonus-pill">加分</text>
+          <navigator
+            url="/pages/standard-detail/index?item={{gender === 'male' ? 'run1000m' : 'run800m'}}"
+            class="std-inline-link"
+          >标准 ›</navigator>
         </view>
         <view class="item-score-wrap">
           <block wx:if="{{result && result.items.endurance.status === 'valid'}}">
             <text class="item-score tabular-num">{{result.items.endurance.standardScore}}分</text>
             <text wx:if="{{result.items.endurance.bonusScore > 0}}" class="item-bonus tabular-num">+{{result.items.endurance.bonusScore}}</text>
-            <text class="item-contrib tabular-num">贡献 {{result.items.endurance.totalContribution}}</text>
+            <text class="item-contrib tabular-num">+{{result.items.endurance.totalContribution}}</text>
           </block>
-          <text wx:elif="{{result && result.items.endurance.status === 'invalid'}}" class="item-status-err">输入无效</text>
-          <text wx:else class="item-status-empty">未测试</text>
+          <text wx:elif="{{result && result.items.endurance.status === 'invalid'}}" class="item-status-err">无效</text>
+          <text wx:else class="item-status-empty">未测</text>
         </view>
       </view>
 
@@ -389,7 +356,7 @@
           <input
             class="num-input tabular-num"
             type="number"
-            placeholder="分（如 4）"
+            placeholder="4"
             value="{{form.enduranceMin}}"
             data-field="enduranceMin"
             bindinput="onFieldInput"
@@ -400,7 +367,7 @@
           <input
             class="num-input tabular-num"
             type="number"
-            placeholder="秒（0~59）"
+            placeholder="15"
             value="{{form.enduranceSec}}"
             data-field="enduranceSec"
             bindinput="onFieldInput"
@@ -409,45 +376,35 @@
         </view>
       </view>
 
-      <view class="item-meta-row">
-        <text class="item-hint">{{nextHints.endurance || '超 100 分满分时间可获最高 +10 附加分'}}</text>
-        <navigator
-          url="/pages/standard-detail/index?item={{gender === 'male' ? 'run1000m' : 'run800m'}}"
-          class="item-std-link"
-        >看标准 ›</navigator>
-      </view>
+      <view wx:if="{{nextHints.endurance}}" class="item-live-hint">{{nextHints.endurance}}</view>
       <view wx:if="{{result && result.items.endurance.error}}" class="field-error">{{result.items.endurance.error}}</view>
       <view wx:elif="{{result && result.items.endurance.warning}}" class="field-warn">{{result.items.endurance.warning}}</view>
     </view>
   </view>
 
-  <!-- 常用功能直达入口（使用官方 navigator，利于微信页面链接发现与 SEO） -->
+  <!-- 常用功能直达入口（官方 navigator） -->
   <view class="card quick-links-card">
-    <view class="card-title-row">
-      <text class="card-title">更多体测工具</text>
-      <text class="card-subtitle">均支持免登录直达</text>
-    </view>
     <view class="quick-grid">
       <navigator url="/pages/graduation/index" class="quick-tile">
         <text class="quick-tile-title">毕业体测算分</text>
-        <text class="quick-tile-desc">毕业当年50% + 前几年50%</text>
+        <text class="quick-tile-arrow">›</text>
       </navigator>
       <navigator url="/pages/history/index" class="quick-tile">
         <text class="quick-tile-title">历史成绩趋势</text>
-        <text class="quick-tile-desc">多学年记录与变化对比</text>
+        <text class="quick-tile-arrow">›</text>
       </navigator>
       <navigator url="/pages/standard-detail/index?item=bonus" class="quick-tile">
         <text class="quick-tile-title">附加分加分表</text>
-        <text class="quick-tile-desc">最高 +20 分突破 100 分</text>
+        <text class="quick-tile-arrow">›</text>
       </navigator>
       <navigator url="/pages/about/index" class="quick-tile">
-        <text class="quick-tile-title">评分依据与隐私</text>
-        <text class="quick-tile-desc">官方标准出处与零收集说明</text>
+        <text class="quick-tile-title">关于与隐私</text>
+        <text class="quick-tile-arrow">›</text>
       </navigator>
     </view>
   </view>
 
-  <!-- 预留非阻断广告位（开发阶段默认关闭，不影响计算体验） -->
+  <!-- 预留非阻断广告位（开发阶段默认关闭） -->
   <ad-slot slot-key="calculatorResult" />
 
   <view class="disclaimer-footer">{{disclaimerShort}}</view>
@@ -456,10 +413,9 @@
   <view wx:if="{{showSaveModal}}" class="modal-mask" bindtap="onCloseSaveModal">
     <view class="modal-card" catchtap="noop">
       <view class="card-title-row">
-        <text class="card-title">保存到本地历史记录</text>
+        <text class="card-title">保存记录</text>
         <text class="modal-close" bindtap="onCloseSaveModal">取消</text>
       </view>
-      <view class="modal-tip">数据仅存储在当前手机微信本地，无需填写姓名、学校或学号。</view>
 
       <view class="modal-field">
         <text class="modal-label">学年</text>
@@ -468,7 +424,7 @@
           value="{{saveAcademicYear}}"
           data-field="saveAcademicYear"
           bindinput="onSaveFieldInput"
-          placeholder="如 2025-2026"
+          placeholder="2025-2026"
         />
       </view>
 
@@ -487,17 +443,17 @@
       </view>
 
       <view class="modal-field">
-        <text class="modal-label">备注（选填）</text>
+        <text class="modal-label">备注</text>
         <input
           class="modal-input"
           value="{{saveNote}}"
           data-field="saveNote"
           bindinput="onSaveFieldInput"
-          placeholder="如 秋季体测 / 补测"
+          placeholder="选填"
         />
       </view>
 
-      <button class="btn-primary modal-submit" bindtap="onConfirmSave">确认保存到本机</button>
+      <button class="btn-primary modal-submit" bindtap="onConfirmSave">保存到本机</button>
     </view>
   </view>
 

@@ -3,19 +3,16 @@
 
   <!-- 空状态 -->
   <view wx:if="{{records.length === 0}}" class="card empty-card">
-    <text class="empty-title">还没有保存过体测成绩</text>
-    <text class="empty-sub">在首页录入体测成绩后，点击「保存成绩」即可记录每次测试结果，用于查看趋势与跨学年对比。</text>
-    <navigator url="/pages/calculator/index" open-type="switchTab" class="btn-primary empty-btn">
-      去算分并记录一次
-    </navigator>
+    <text class="empty-title">暂无历史记录</text>
+    <navigator url="/pages/calculator/index" open-type="switchTab" class="btn-primary empty-btn">去算分</navigator>
   </view>
 
   <block wx:else>
     <!-- 成绩变化趋势柱状图 -->
     <view class="card">
       <view class="card-title-row">
-        <text class="card-title">成绩变化趋势</text>
-        <text class="card-subtitle">最近 {{trendBars.length}} 次（按时间顺序）</text>
+        <text class="card-title">成绩趋势</text>
+        <text class="card-subtitle">最近 {{trendBars.length}} 次</text>
       </view>
       <view class="trend-chart">
         <view class="trend-col" wx:for="{{trendBars}}" wx:key="id">
@@ -31,7 +28,7 @@
     <!-- 跨学年成绩对比 -->
     <view wx:if="{{records.length >= 2}}" class="card">
       <view class="card-title-row">
-        <text class="card-title">不同学年成绩对比</text>
+        <text class="card-title">学年对比</text>
       </view>
 
       <view class="compare-pickers">
@@ -46,7 +43,7 @@
 
       <view wx:if="{{comparison}}" class="cmp-result">
         <view class="cmp-summary">
-          <text class="cmp-summary-label">总分变化（{{comparison.older.gradeName}} → {{comparison.newer.gradeName}}）</text>
+          <text class="cmp-summary-label">{{comparison.older.gradeName}} → {{comparison.newer.gradeName}}</text>
           <text class="cmp-summary-diff tabular-num {{comparison.totalDiff >= 0 ? 'up' : 'down'}}">{{comparison.totalDiff > 0 ? '+' + comparison.totalDiff : comparison.totalDiff}} 分</text>
         </view>
         <view class="cmp-item-row" wx:for="{{compareDiffViews}}" wx:key="name">
@@ -55,14 +52,14 @@
           <text class="cmp-item-diff tabular-num {{item.positive ? 'up' : item.negative ? 'down' : ''}}">{{item.diffText}}</text>
         </view>
       </view>
-      <view wx:else class="cmp-same-tip">请选择两条不同记录进行对比</view>
+      <view wx:else class="cmp-same-tip">请选择两条不同记录</view>
     </view>
 
     <!-- 历史记录列表 -->
     <view class="card">
       <view class="card-title-row">
-        <text class="card-title">全部历史记录（{{records.length}}）</text>
-        <text class="clear-all-link" bindtap="onClearAll">清空全部</text>
+        <text class="card-title">历史记录（{{records.length}}）</text>
+        <text class="clear-all-link" bindtap="onClearAll">清空</text>
       </view>
 
       <view class="record-card" wx:for="{{records}}" wx:key="id">
@@ -77,13 +74,11 @@
           </view>
         </view>
 
-        <view class="record-meta">
-          标准分 {{item.standardScore}} · 附加分 +{{item.bonusScore}}
-        </view>
+        <view class="record-meta">标准 {{item.standardScore}} · 附加 +{{item.bonusScore}}</view>
 
         <view class="record-actions">
-          <text class="rec-btn" data-id="{{item.id}}" bindtap="onShareRecordPoster">生成海报</text>
-          <text class="rec-btn" data-id="{{item.id}}" bindtap="onEditRecord">修改信息</text>
+          <text class="rec-btn" data-id="{{item.id}}" bindtap="onShareRecordPoster">分享卡片</text>
+          <text class="rec-btn" data-id="{{item.id}}" bindtap="onEditRecord">编辑</text>
           <text class="rec-btn danger" data-id="{{item.id}}" bindtap="onDeleteRecord">删除</text>
         </view>
       </view>
@@ -97,7 +92,7 @@
   <view wx:if="{{showEditModal}}" class="modal-mask" bindtap="onCloseEditModal">
     <view class="modal-card" catchtap="noop">
       <view class="card-title-row">
-        <text class="card-title">修改历史记录信息</text>
+        <text class="card-title">编辑记录</text>
         <text class="modal-close" bindtap="onCloseEditModal">取消</text>
       </view>
       <view class="modal-field">
@@ -118,7 +113,7 @@
         <text class="modal-label">备注</text>
         <input class="modal-input" value="{{editNote}}" data-field="editNote" bindinput="onEditFieldInput" />
       </view>
-      <button class="btn-primary" bindtap="onConfirmEdit">保存修改</button>
+      <button class="btn-primary" bindtap="onConfirmEdit">保存</button>
     </view>
   </view>
 

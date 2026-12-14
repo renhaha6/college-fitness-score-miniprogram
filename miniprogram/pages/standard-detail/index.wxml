@@ -22,7 +22,7 @@
 
   <!-- 仅附加分专题 -->
   <view wx:if="{{isBonusOnly}}" class="card">
-    <text class="card-title">男女附加分档位总表（超出100分基准）</text>
+    <text class="card-title">附加分标准（超 100 分计分）</text>
     <view class="table-wrap mt">
       <view class="table-row table-head">
         <text class="c-sm">加分</text>
@@ -60,7 +60,7 @@
 
   <!-- 普通单项完整分档表 -->
   <view wx:else class="card">
-    <text class="card-title">完整单项评分表（《国家学生体质健康标准》2014修订）</text>
+    <text class="card-title">2014 国家标准评分表</text>
     <view class="table-wrap mt">
       <view class="table-row table-head">
         <text class="c-sm">等级</text>
@@ -79,7 +79,10 @@
 
   <!-- 若本项目含加分，直接附带加分表 -->
   <view wx:if="{{bonusRows.length > 0}}" class="card">
-    <text class="card-title">本项目附加分加分表（最高 +10 分）</text>
+    <view class="card-title-row">
+      <text class="card-title">附加分</text>
+      <text class="badge badge-excellent">最高 +10</text>
+    </view>
     <view class="table-wrap mt">
       <view class="table-row table-head">
         <text class="c-sm">加分</text>
@@ -98,7 +101,7 @@
 
   <!-- 评分规则说明 -->
   <view class="card">
-    <text class="card-title">评分细则与注意事项</text>
+    <text class="card-title">评分规则</text>
     <view class="tips-list">
       <view class="tip-item" wx:for="{{ruleTips}}" wx:key="*this">• {{item}}</view>
     </view>

@@ -1,11 +1,8 @@
 <view class="page-container">
-  <!-- 顶部公式与学制选择 -->
+  <!-- 学制与封顶开关 -->
   <view class="card">
     <view class="card-title-row">
-      <view class="card-title-main">
-        <text class="card-title">毕业体测成绩计算器</text>
-        <text class="card-subtitle">毕业当年 50% + 其他学年平均分 50%</text>
-      </view>
+      <text class="card-title">学制</text>
       <text class="reset-link" bindtap="onReset">清空</text>
     </view>
 
@@ -20,17 +17,14 @@
     </view>
 
     <view class="cap-row">
-      <view class="cap-copy">
-        <text class="cap-title">单学年按 100 分封顶计算</text>
-        <text class="cap-sub">默认按教育部原文以实得学年总分（含附加分）计入；若贵校规定封顶可开启</text>
-      </view>
+      <text class="cap-title">单学年按 100 分封顶</text>
       <switch checked="{{capYearAt100}}" color="#059669" bindchange="onToggleCap100" />
     </view>
   </view>
 
   <!-- 各学年成绩输入 -->
   <view class="card">
-    <text class="card-title">录入各学年体测成绩（0 ~ 120）</text>
+    <text class="card-title">各学年成绩</text>
 
     <view class="year-row" wx:for="{{otherYearLabels}}" wx:key="*this">
       <text class="year-label">{{item}}</text>
@@ -39,7 +33,7 @@
           class="year-input tabular-num"
           placeholder-class="year-input-placeholder"
           type="digit"
-          placeholder="选填，未测可留空"
+          placeholder="选填"
           value="{{otherYearInputs[index]}}"
           data-idx="{{index}}"
           bindinput="onOtherYearInput"
@@ -55,7 +49,7 @@
           class="year-input tabular-num"
           placeholder-class="year-input-placeholder"
           type="digit"
-          placeholder="填写毕业学年成绩"
+          placeholder="输入成绩"
           value="{{graduationYearInput}}"
           bindinput="onGradYearInput"
         />
@@ -67,7 +61,7 @@
   <!-- 综合成绩结果卡片 -->
   <view class="card">
     <view class="card-title-row">
-      <text class="card-title">毕业体测综合成绩</text>
+      <text class="card-title">毕业综合成绩</text>
       <text
         wx:if="{{calcResult && calcResult.isComplete}}"
         class="badge badge-{{calcResult.grade}}"
@@ -83,31 +77,30 @@
       </view>
 
       <view class="formula-box">
-        <text class="formula-label">计算过程</text>
         <text class="formula-text tabular-num">{{calcResult.formulaText}}</text>
       </view>
 
       <view class="line-checks">
         <view class="line-pill {{calcResult.meetsGraduation50Line ? 'ok' : 'bad'}}">
-          {{calcResult.meetsGraduation50Line ? '✓ 达到 50 分毕业底线参考' : '✕ 低于 50 分毕业底线参考'}}
+          {{calcResult.meetsGraduation50Line ? '✓ 达 50 分毕业线' : '✕ 低于 50 分毕业线'}}
         </view>
         <view class="line-pill {{calcResult.meetsPass60Line ? 'ok' : 'warn'}}">
-          {{calcResult.meetsPass60Line ? '✓ 达到 60 分及格等级' : '未达 60 分及格等级'}}
+          {{calcResult.meetsPass60Line ? '✓ 达 60 分及格线' : '未达 60 分及格线'}}
         </view>
       </view>
     </block>
 
-    <view wx:else class="pending-box">
-      {{calcResult ? calcResult.formulaText : '请输入各学年成绩查看计算过程'}}
-    </view>
+    <view wx:else class="pending-box">毕业当年 50% + 其他学年平均 50%</view>
 
-    <view wx:for="{{calcResult.warnings}}" wx:key="*this" class="warn-item">• {{item}}</view>
+    <block wx:if="{{graduationYearInput || (calcResult && calcResult.isComplete)}}">
+      <view wx:for="{{calcResult.warnings}}" wx:key="*this" class="warn-item">• {{item}}</view>
+    </block>
   </view>
 
   <!-- 毕业当年最低分反推卡片 -->
   <view class="card">
     <view class="card-title-row">
-      <text class="card-title">反推毕业当年至少要考多少分</text>
+      <text class="card-title">反推毕业学年最低分</text>
     </view>
 
     <view class="rev-chips">
@@ -130,8 +123,8 @@
     <view wx:if="{{customReverseError}}" class="err-box">{{customReverseError}}</view>
     <view wx:elif="{{reverseResult && reverseResult.valid}}" class="rev-result {{reverseResult.reachable ? 'ok' : 'bad'}}">
       <view class="rev-main-row">
-        <text class="rev-label">毕业当年至少需要：</text>
-        <text class="rev-score tabular-num">{{reverseResult.reachable ? reverseResult.requiredGraduationYearScore + ' 分' : '超出上限（不可达）'}}</text>
+        <text class="rev-label">毕业学年至少</text>
+        <text class="rev-score tabular-num">{{reverseResult.reachable ? reverseResult.requiredGraduationYearScore + ' 分' : '不可达'}}</text>
       </view>
       <text class="rev-explain">{{reverseResult.explanation}}</text>
     </view>
@@ -140,12 +133,11 @@
     </view>
   </view>
 
-  <!-- 重要政策辨析 -->
+  <!-- 政策区分简注 -->
   <view class="card">
-    <text class="card-title">重要区别说明（避免误解）</text>
     <view class="policy-list">
-      <text class="policy-item">1. 学年体测 60 分及格 与 毕业体测 50 分底线 不是同一概念：根据《国家学生体质健康标准（2014年修订）》，普通高校学生毕业时《标准》测试成绩达不到 50 分者按结业或肄业处理。</text>
-      <text class="policy-item">2. 专科三年制、医学五年制、专升本等特殊学制，以及因病/残免测、补测政策与评优推免门槛，均以所在学校教务处及体育部最新正式规定为准。</text>
+      <text class="policy-item">• 学年 60 分及格与毕业 50 分底线不同：国家标准规定毕业时不足 50 分按结业或肄业处理。</text>
+      <text class="policy-item">• 专科、专升本、免测与补测细则以所在学校教务处及体育部为准。</text>
     </view>
   </view>
 

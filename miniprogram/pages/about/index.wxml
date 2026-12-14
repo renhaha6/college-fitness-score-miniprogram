@@ -4,7 +4,7 @@
       <image class="about-logo" src="/assets/brand/logo-144.png" mode="aspectFit" />
       <view>
         <text class="about-title">{{brandName}}</text>
-        <text class="about-ver">v{{version}} · 纯前端本地计算 · 非官方辅助工具</text>
+        <text class="about-ver">v{{version}} · 本地离线</text>
       </view>
     </view>
     <view class="notice-box">{{disclaimerShort}}</view>

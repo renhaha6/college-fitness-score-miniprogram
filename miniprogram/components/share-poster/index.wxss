@@ -79,16 +79,10 @@
   color: #dc2626;
 }
 
-.poster-privacy-tip {
-  margin: 16rpx 0 20rpx;
-  font-size: 22rpx;
-  color: #6b7280;
-  text-align: center;
-}
-
 .poster-actions {
   display: flex;
   gap: 20rpx;
+  margin-top: 24rpx;
 }
 
 .poster-sheet .poster-actions .poster-btn {

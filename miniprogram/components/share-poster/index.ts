@@ -189,9 +189,9 @@ Component({
           ctx.fillText('各项目得分明细', 56, 344);
 
           ctx.fillStyle = '#6B7280';
-          ctx.font = '400 21px sans-serif';
+          ctx.font = '400 20px sans-serif';
           ctx.textAlign = 'right';
-          ctx.fillText('已隐去身高、体重等个人敏感数据', width - 56, 342);
+          ctx.fillText('已隐去身高体重', width - 56, 342);
           ctx.textAlign = 'left';
 
           let rowY = 382;
@@ -249,15 +249,11 @@ Component({
 
           ctx.fillStyle = '#111827';
           ctx.font = 'bold 24px sans-serif';
-          ctx.fillText(APP_CONFIG.brandName, 56, 932);
-
-          ctx.fillStyle = '#6B7280';
-          ctx.font = '400 20px sans-serif';
-          ctx.fillText(APP_CONFIG.slogan, 56, 962);
+          ctx.fillText(APP_CONFIG.brandName, 56, 938);
 
           ctx.fillStyle = '#9CA3AF';
-          ctx.font = '400 18px sans-serif';
-          ctx.fillText('依据《国家学生体质健康标准（2014年修订）》测算，仅供参考', 56, 988);
+          ctx.font = '400 19px sans-serif';
+          ctx.fillText('国家学生体质健康标准（2014年修订）· 仅供参考', 56, 972);
 
           const exportPoster = () => {
             wx.canvasToTempFilePath(

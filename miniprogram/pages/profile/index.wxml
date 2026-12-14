@@ -1,23 +1,20 @@
 <view class="page-container">
-  <!-- 无登录零隐私品牌卡 -->
+  <!-- 概览卡片 -->
   <view class="card profile-hero">
     <view class="hero-top">
       <image class="hero-logo" src="/assets/brand/logo-144.png" mode="aspectFit" />
-      <view class="hero-copy">
-        <text class="hero-name">{{brandName}}</text>
-        <text class="hero-slogan">{{slogan}}</text>
-      </view>
+      <text class="hero-name">{{brandName}}</text>
     </view>
 
     <view class="hero-stats">
       <view class="stat-box">
-        <text class="stat-label">本机历史记录</text>
+        <text class="stat-label">本机记录</text>
         <text class="stat-val tabular-num">{{historyCount}} 次</text>
       </view>
       <view class="stat-box">
-        <text class="stat-label">最近一次总分</text>
+        <text class="stat-label">最近总分</text>
         <text class="stat-val accent tabular-num">{{latestScoreText}}</text>
-        <text class="stat-sub">{{latestGradeLabel}}</text>
+        <text wx:if="{{latestGradeLabel}}" class="stat-sub">{{latestGradeLabel}}</text>
       </view>
     </view>
   </view>
@@ -25,49 +22,32 @@
   <!-- 核心工具与管理菜单 -->
   <view class="card menu-card">
     <navigator url="/pages/history/index" class="menu-row">
-      <view class="menu-left">
-        <text class="menu-title">历史成绩记录与趋势对比</text>
-        <text class="menu-desc">查看历年体测变化曲线、对比单科进退</text>
-      </view>
+      <text class="menu-title">历史成绩与趋势</text>
       <text class="menu-arrow">›</text>
     </navigator>
 
     <navigator url="/pages/graduation/index" class="menu-row">
-      <view class="menu-left">
-        <text class="menu-title">毕业体测成绩计算器</text>
-        <text class="menu-desc">按毕业当年 50% + 其他学年均分 50% 计算与反推</text>
-      </view>
+      <text class="menu-title">毕业体测计算器</text>
       <text class="menu-arrow">›</text>
     </navigator>
 
     <navigator url="/pages/standard-detail/index?item=bonus" class="menu-row">
-      <view class="menu-left">
-        <text class="menu-title">体测附加分加分规则表</text>
-        <text class="menu-desc">男生引体/1000米、女生仰卧/800米最高 +20 分</text>
-      </view>
+      <text class="menu-title">体测附加分规则</text>
       <text class="menu-arrow">›</text>
     </navigator>
 
     <navigator url="/pages/about/index" class="menu-row last">
-      <view class="menu-left">
-        <text class="menu-title">关于本工具、评分依据与隐私声明</text>
-        <text class="menu-desc">官方文件出处、边界说明与零隐私采集承诺</text>
-      </view>
+      <text class="menu-title">关于与隐私说明</text>
       <text class="menu-arrow">›</text>
     </navigator>
   </view>
 
   <!-- 分享与本机数据管理 -->
-  <view class="card">
-    <view class="notice-box">{{localStorageNotice}}</view>
-    <view class="bottom-actions">
-      <button class="btn-secondary action-item" open-type="share">推荐给同学</button>
-      <button class="btn-ghost action-item danger" bindtap="onClearAllLocalData">
-        清除本机全部数据
-      </button>
-    </view>
+  <view class="bottom-actions">
+    <button class="btn-secondary action-item" open-type="share">推荐给同学</button>
+    <button class="btn-ghost action-item danger" bindtap="onClearAllLocalData">清除本机数据</button>
   </view>
 
-  <view class="version-foot">当前版本 v{{version}} · 纯本地离线计算</view>
+  <view class="version-foot">v{{version}} · 本地离线计算</view>
   <view class="disclaimer-footer">{{disclaimerShort}}</view>
 </view>
