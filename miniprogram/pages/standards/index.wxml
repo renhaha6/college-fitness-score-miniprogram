@@ -2,7 +2,7 @@
   <!-- 顶部标准来源与人群切换 -->
   <view class="card">
     <view class="card-title-row">
-      <view>
+      <view class="card-title-main">
         <text class="card-title">大学生体测评分标准表</text>
         <text class="card-subtitle">{{standardName}} · {{documentNo}}</text>
       </view>
@@ -127,7 +127,7 @@
   <!-- 附加分加分标准表 -->
   <view class="card">
     <view class="card-title-row">
-      <view>
+      <view class="card-title-main">
         <text class="card-title">{{demographicLabel}} 附加分标准</text>
         <text class="card-subtitle">超过单项 100 分后计分，每项最高 +10，合计最高 +20</text>
       </view>

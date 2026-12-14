@@ -2,7 +2,7 @@
   <!-- 顶部介绍与草稿同步 -->
   <view class="card target-intro-card">
     <view class="card-title-row">
-      <view>
+      <view class="card-title-main">
         <text class="card-title">目标分数倒推模拟器</text>
         <text class="card-subtitle">锁定已测成绩，反算剩余项目需要达到什么档位</text>
       </view>
@@ -71,12 +71,12 @@
           bindinput="onCustomTargetInput"
         />
       </view>
+      <view wx:if="{{customTargetError}}" class="inline-err">{{customTargetError}}</view>
       <view class="bonus-toggle-row">
         <text class="bonus-label">附加分参与倒推</text>
         <switch checked="{{allowBonus}}" color="#059669" bindchange="onToggleBonus" />
       </view>
     </view>
-    <view wx:if="{{customTargetError}}" class="inline-err">{{customTargetError}}</view>
   </view>
 
   <!-- 倒推结果核心面板（置顶可视，改完输入即时看到方案变化） -->
@@ -207,7 +207,7 @@
   <!-- 7 项锁定 / 优先 / 能力范围配置区 -->
   <view class="card">
     <view class="card-title-row">
-      <view>
+      <view class="card-title-main">
         <text class="card-title">2. 锁定已测项目 &amp; 设置剩余约束</text>
         <text class="card-subtitle">点右侧切换「已测锁定 / 待倒推」；未测项可设优先冲分与能力区间</text>
       </view>

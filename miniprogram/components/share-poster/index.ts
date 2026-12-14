@@ -190,7 +190,9 @@ Component({
 
           ctx.fillStyle = '#6B7280';
           ctx.font = '400 21px sans-serif';
-          ctx.fillText('已隐去身高、体重等个人敏感数据', 344, 342);
+          ctx.textAlign = 'right';
+          ctx.fillText('已隐去身高、体重等个人敏感数据', width - 56, 342);
+          ctx.textAlign = 'left';
 
           let rowY = 382;
           const rowGap = 72;

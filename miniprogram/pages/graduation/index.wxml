@@ -2,7 +2,7 @@
   <!-- 顶部公式与学制选择 -->
   <view class="card">
     <view class="card-title-row">
-      <view>
+      <view class="card-title-main">
         <text class="card-title">毕业体测成绩计算器</text>
         <text class="card-subtitle">毕业当年 50% + 其他学年平均分 50%</text>
       </view>
@@ -37,6 +37,7 @@
       <view class="year-input-box">
         <input
           class="year-input tabular-num"
+          placeholder-class="year-input-placeholder"
           type="digit"
           placeholder="选填，未测可留空"
           value="{{otherYearInputs[index]}}"
@@ -52,6 +53,7 @@
       <view class="year-input-box">
         <input
           class="year-input tabular-num"
+          placeholder-class="year-input-placeholder"
           type="digit"
           placeholder="填写毕业学年成绩"
           value="{{graduationYearInput}}"

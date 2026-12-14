@@ -139,13 +139,25 @@ function walkDir(dir) {
             );
           }
         }
+        assert(
+          !/<view class="card-title-row">\s*<view>/.test(content),
+          `布局告警：${rel} 中 .card-title-row 内的标题容器应使用 .card-title-main 以防标题与副标题同行粘连`
+        );
       }
     }
   }
 }
 walkDir(mpRoot);
 
-// 5. 自定义组件样式隔离与分享配置检查
+// 5. 自定义组件样式隔离、WeChat v2 按钮覆盖与分享配置检查
+const appWxss = fs.readFileSync(path.join(mpRoot, 'app.wxss'), 'utf8');
+for (const btnCls of ['btn-primary', 'btn-secondary', 'btn-ghost']) {
+  assert(
+    appWxss.includes(`button.${btnCls}:not([size='mini'])`),
+    `app.wxss 必须包含 button.${btnCls}:not([size='mini']) 以覆写 style: v2 默认 184px 宽度`
+  );
+}
+
 const compRoot = path.join(mpRoot, 'components');
 if (fs.existsSync(compRoot)) {
   for (const entry of fs.readdirSync(compRoot, { withFileTypes: true })) {
@@ -157,6 +169,17 @@ if (fs.existsSync(compRoot)) {
           compJson.styleIsolation === 'apply-shared',
           `组件 ${entry.name} 建议配置 styleIsolation: "apply-shared" 以继承 app.wxss 全局样式`
         );
+      }
+      const compWxssPath = path.join(compRoot, entry.name, 'index.wxss');
+      if (fs.existsSync(compWxssPath)) {
+        const compWxss = fs.readFileSync(compWxssPath, 'utf8');
+        const selectorHeaders = compWxss.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{/g) ?? [];
+        for (const sel of selectorHeaders) {
+          assert(
+            !/\[[^\]]+\]/.test(sel) && !/(^|[\s,+>~])(button|view|text|input)\b/.test(sel),
+            `组件 WXSS 告警：components/${entry.name}/index.wxss 不应使用标签/属性选择器: ${sel.trim()}`
+          );
+        }
       }
     }
   }

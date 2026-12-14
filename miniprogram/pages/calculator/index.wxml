@@ -116,9 +116,9 @@
   <!-- 7项体测成绩录入区 -->
   <view class="card inputs-card">
     <view class="card-title-row">
-      <view>
+      <view class="card-title-main">
         <text class="card-title">体测项目录入</text>
-        <text class="card-subtitle">  {{demographicLabel}} · 留空=未测试，填 0=实测 0</text>
+        <text class="card-subtitle">{{demographicLabel}} · 留空=未测试，填 0=实测 0</text>
       </view>
       <text class="clear-link" bindtap="onClearForm">清空</text>
     </view>

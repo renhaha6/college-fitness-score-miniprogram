@@ -113,7 +113,7 @@
   margin-top: 20rpx;
 }
 
-.action-item {
+.page-container .bottom-actions .action-item {
   flex: 1;
   width: auto;
   min-width: 0;
@@ -122,7 +122,7 @@
   font-size: 26rpx;
 }
 
-.action-item.danger {
+.page-container .bottom-actions .action-item.danger {
   color: #dc2626;
 }
 

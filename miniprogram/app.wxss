@@ -64,18 +64,29 @@ navigator {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16rpx;
   margin-bottom: 20rpx;
+}
+
+.card-title-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
 }
 
 .card-title {
   font-size: 32rpx;
   font-weight: 700;
   color: var(--color-text-primary);
+  line-height: 1.35;
 }
 
 .card-subtitle {
   font-size: 24rpx;
   color: var(--color-text-secondary);
+  line-height: 1.45;
 }
 
 .tabular-num {
@@ -114,6 +125,8 @@ navigator {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 6rpx 18rpx;
   border-radius: var(--radius-pill);
   font-size: 22rpx;
@@ -146,8 +159,20 @@ navigator {
   background: #f1f5f9;
 }
 
-/* 按钮体系（显式覆写微信小程序 style: v2 默认 184px 宽度与自动居中外边距） */
+/* 按钮体系（显式提升选择器权重，覆写微信小程序 style: v2 默认 button:not([size='mini']) 的 184px 宽度与自动居中外边距） */
+button.btn-primary:not([size='mini']),
+button.btn-secondary:not([size='mini']),
+button.btn-ghost:not([size='mini']) {
+  width: 100%;
+  min-height: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   margin: 0;
   background: var(--color-primary-deep);
@@ -158,6 +183,7 @@ navigator {
   font-size: 30rpx;
   font-weight: 600;
   text-align: center;
+  white-space: nowrap;
   border: none;
   padding: 0 32rpx;
 }
@@ -173,6 +199,9 @@ navigator {
 }
 
 .btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   margin: 0;
   background: var(--color-primary-soft);
@@ -184,10 +213,14 @@ navigator {
   font-size: 28rpx;
   font-weight: 600;
   text-align: center;
+  white-space: nowrap;
   padding: 0 28rpx;
 }
 
 .btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   margin: 0;
   background: #f3f6f8;
@@ -198,6 +231,7 @@ navigator {
   font-size: 26rpx;
   font-weight: 500;
   text-align: center;
+  white-space: nowrap;
   padding: 0 24rpx;
 }
 

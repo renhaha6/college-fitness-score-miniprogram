@@ -87,4 +87,6 @@
 
 .cta-btn {
   flex: 1;
+  width: auto;
+  min-width: 0;
 }

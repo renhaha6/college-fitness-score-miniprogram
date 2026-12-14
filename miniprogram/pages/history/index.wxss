@@ -183,6 +183,8 @@
 .clear-all-link {
   font-size: 24rpx;
   color: #dc2626;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .record-card {
@@ -281,6 +283,8 @@
 .modal-close {
   font-size: 26rpx;
   color: #6b7280;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .modal-field {
