@@ -1,0 +1,181 @@
+<view class="page-container">
+  <!-- 顶部标准来源与人群切换 -->
+  <view class="card">
+    <view class="card-title-row">
+      <view>
+        <text class="card-title">大学生体测评分标准表</text>
+        <text class="card-subtitle">{{standardName}} · {{documentNo}}</text>
+      </view>
+      <navigator url="/pages/calculator/index" open-type="switchTab" class="go-calc-pill">
+        去算分 ›
+      </navigator>
+    </view>
+
+    <view class="selector-row">
+      <view class="segment-group gender-seg">
+        <view
+          class="segment-item {{gender === 'male' ? 'active' : ''}}"
+          data-gender="male"
+          bindtap="onSelectGender"
+        >男生</view>
+        <view
+          class="segment-item {{gender === 'female' ? 'active' : ''}}"
+          data-gender="female"
+          bindtap="onSelectGender"
+        >女生</view>
+      </view>
+      <view class="segment-group grade-seg">
+        <view
+          class="segment-item {{gradeGroup === 'freshman_sophomore' ? 'active' : ''}}"
+          data-group="freshman_sophomore"
+          bindtap="onSelectGradeGroup"
+        >大一 / 大二</view>
+        <view
+          class="segment-item {{gradeGroup === 'junior_senior' ? 'active' : ''}}"
+          data-group="junior_senior"
+          bindtap="onSelectGradeGroup"
+        >大三 / 大四</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 等级划分与项目权重说明 -->
+  <view class="card">
+    <view class="card-title-row">
+      <text class="card-title">等级划分与总分结构</text>
+      <text class="card-subtitle">标准分 100 + 附加分 20 = 120</text>
+    </view>
+    <view class="grade-strip">
+      <view class="grade-pill excellent">
+        <text class="gp-label">优秀</text>
+        <text class="gp-range">≥ 90.0</text>
+      </view>
+      <view class="grade-pill good">
+        <text class="gp-label">良好</text>
+        <text class="gp-range">80.0~89.9</text>
+      </view>
+      <view class="grade-pill pass">
+        <text class="gp-label">及格</text>
+        <text class="gp-range">60.0~79.9</text>
+      </view>
+      <view class="grade-pill fail">
+        <text class="gp-label">不及格</text>
+        <text class="gp-range">≤ 59.9</text>
+      </view>
+    </view>
+    <view class="weight-summary">
+      权重占比：50米跑 20% · {{gender === 'male' ? '1000米跑' : '800米跑'}} 20% · BMI 15% · 肺活量 15% · 坐位体前屈 10% · 立定跳远 10% · {{gender === 'male' ? '引体向上' : '仰卧起坐'}} 10%
+    </view>
+  </view>
+
+  <!-- 单项评分表切换与完整展示 -->
+  <view class="card">
+    <view class="card-title-row">
+      <text class="card-title">{{activeItemName}}评分表</text>
+      <text class="badge badge-excellent">权重 {{activeItemWeight}}</text>
+    </view>
+
+    <scroll-view scroll-x class="item-tabs-scroll" enable-flex>
+      <view class="item-tabs">
+        <view
+          wx:for="{{itemTabs}}"
+          wx:key="key"
+          class="item-tab {{activeItem === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectItem"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- BMI 评分表 -->
+    <view wx:if="{{activeItem === 'bmi'}}" class="table-wrap">
+      <view class="table-row table-head">
+        <text class="col-grade">分类</text>
+        <text class="col-val">{{gender === 'male' ? '大学男生' : '大学女生'}} BMI (kg/m²)</text>
+        <text class="col-score">单项分</text>
+      </view>
+      <view class="table-row" wx:for="{{bmiRows}}" wx:key="label">
+        <text class="col-grade"><text class="badge badge-{{item.tone}}">{{item.label}}</text></text>
+        <text class="col-val tabular-num">{{item.rangeText}}</text>
+        <text class="col-score tabular-num bold">{{item.score}}</text>
+      </view>
+    </view>
+
+    <!-- 其余 6 项完整分档表 -->
+    <view wx:else class="table-wrap">
+      <view class="table-row table-head">
+        <text class="col-grade">等级</text>
+        <text class="col-score">得分</text>
+        <text class="col-val {{gradeGroup === 'freshman_sophomore' ? 'col-active' : ''}}">大一、大二</text>
+        <text class="col-val {{gradeGroup === 'junior_senior' ? 'col-active' : ''}}">大三、大四</text>
+      </view>
+      <view
+        class="table-row {{item.highlight ? 'row-highlight tone-' + item.gradeTone : ''}}"
+        wx:for="{{tierRows}}"
+        wx:key="score"
+      >
+        <text class="col-grade">
+          <text class="mini-tag tone-{{item.gradeTone}}">{{item.gradeTag}}</text>
+        </text>
+        <text class="col-score tabular-num bold">{{item.score}}</text>
+        <text class="col-val tabular-num {{gradeGroup === 'freshman_sophomore' ? 'col-active-val' : ''}}">{{item.y12Text}}</text>
+        <text class="col-val tabular-num {{gradeGroup === 'junior_senior' ? 'col-active-val' : ''}}">{{item.y34Text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 附加分加分标准表 -->
+  <view class="card">
+    <view class="card-title-row">
+      <view>
+        <text class="card-title">{{demographicLabel}} 附加分标准</text>
+        <text class="card-subtitle">超过单项 100 分后计分，每项最高 +10，合计最高 +20</text>
+      </view>
+    </view>
+
+    <view class="table-wrap">
+      <view class="table-row table-head">
+        <text class="col-score">加分</text>
+        <text class="col-val">{{gender === 'male' ? '引体向上' : '仰卧起坐'}} (实测)</text>
+        <text class="col-val">{{gender === 'male' ? '1000米跑' : '800米跑'}} (实测)</text>
+      </view>
+      <view class="table-row" wx:for="{{bonusRows}}" wx:key="bonus">
+        <text class="col-score tabular-num bonus-num">+{{item.bonus}}</text>
+        <text class="col-val tabular-num">{{item.strengthAbs}}（{{item.strengthDelta}}）</text>
+        <text class="col-val tabular-num">{{item.enduranceAbs}}（{{item.enduranceDelta}}）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 单项专题入口（SEO 长尾词承接，官方 navigator 链接） -->
+  <view class="card">
+    <view class="card-title-row">
+      <text class="card-title">各项目独立专题标准</text>
+      <text class="card-subtitle">点击查看详细说明与直达算分</text>
+    </view>
+    <view class="topic-grid">
+      <navigator
+        wx:for="{{topicLinks}}"
+        wx:key="slug"
+        url="/pages/standard-detail/index?item={{item.slug}}"
+        class="topic-chip"
+      >{{item.seoTitle}} ›</navigator>
+    </view>
+  </view>
+
+  <!-- 官方出处与免责声明 -->
+  <view class="card">
+    <text class="card-title">官方标准来源说明</text>
+    <view class="source-note">
+      本页数据严格依据中华人民共和国教育部于 {{publishedDate}} 印发的《国家学生体质健康标准（2014年修订）》（{{documentNo}}）录入，并对照多所高校体育教学部公开标准交叉核验。两档位之间的成绩严格执行“就低不就高”原则，不进行线性插值。
+    </view>
+    <navigator url="/pages/calculator/index" open-type="switchTab" class="btn-primary cta-btn">
+      直接进入体测计算器算分
+    </navigator>
+  </view>
+
+  <!-- 预留底部广告位（开发阶段默认关闭） -->
+  <ad-slot slot-key="standardsBottom" />
+
+  <view class="disclaimer-footer">{{disclaimerShort}}</view>
+</view>

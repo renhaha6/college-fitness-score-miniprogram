@@ -1,0 +1,291 @@
+.reset-link {
+  font-size: 25rpx;
+  color: #6b7280;
+}
+
+.system-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.sys-chip {
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f1f5f9;
+  color: #4b5563;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.sys-chip.active {
+  background: #059669;
+  color: #ffffff;
+}
+
+.cap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f1f5f9;
+}
+
+.cap-copy {
+  flex: 1;
+}
+
+.cap-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.cap-sub {
+  display: block;
+  font-size: 21rpx;
+  color: #6b7280;
+  margin-top: 4rpx;
+}
+
+.year-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f1f5f9;
+}
+
+.year-row:last-child {
+  border-bottom: none;
+}
+
+.grad-highlight {
+  background: #f2fcf7;
+  margin: 12rpx -16rpx 0;
+  padding: 18rpx 16rpx;
+  border-radius: 16rpx;
+  border-bottom: none;
+}
+
+.year-label {
+  font-size: 27rpx;
+  color: #374151;
+}
+
+.year-label.bold {
+  font-weight: 700;
+  color: #065f46;
+}
+
+.year-input-box {
+  display: flex;
+  align-items: center;
+  width: 280rpx;
+  height: 76rpx;
+  background: #ffffff;
+  border: 1rpx solid #dce4ea;
+  border-radius: 14rpx;
+  padding: 0 18rpx;
+}
+
+.year-input {
+  flex: 1;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #111827;
+}
+
+.year-unit {
+  font-size: 23rpx;
+  color: #6b7280;
+}
+
+.grad-score-hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 12rpx 0 18rpx;
+}
+
+.grad-score-num {
+  font-size: 76rpx;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1;
+}
+
+.grad-score-unit {
+  font-size: 28rpx;
+  color: #6b7280;
+  margin-left: 8rpx;
+}
+
+.formula-box {
+  background: #f8fafc;
+  border-radius: 16rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.formula-label {
+  display: block;
+  font-size: 21rpx;
+  color: #6b7280;
+  margin-bottom: 4rpx;
+}
+
+.formula-text {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #111827;
+}
+
+.line-checks {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.line-pill {
+  flex: 1;
+  min-width: 240rpx;
+  text-align: center;
+  padding: 12rpx 14rpx;
+  border-radius: 14rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.line-pill.ok {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.line-pill.warn {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.line-pill.bad {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.err-box {
+  padding: 16rpx;
+  border-radius: 14rpx;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 25rpx;
+}
+
+.pending-box {
+  padding: 16rpx;
+  border-radius: 14rpx;
+  background: #f8fafc;
+  color: #6b7280;
+  font-size: 24rpx;
+}
+
+.warn-item {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #92400e;
+  line-height: 1.55;
+}
+
+.rev-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  align-items: center;
+  margin-bottom: 18rpx;
+}
+
+.rev-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: #f1f5f9;
+  color: #4b5563;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.rev-chip.active {
+  background: #059669;
+  color: #ffffff;
+}
+
+.rev-custom-input {
+  width: 132rpx;
+  height: 60rpx;
+  background: #f8fafc;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 999rpx;
+  padding: 0 18rpx;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.rev-result {
+  padding: 20rpx;
+  border-radius: 18rpx;
+}
+
+.rev-result.ok {
+  background: #ecfdf5;
+  border: 1rpx solid #a7f3d0;
+}
+
+.rev-result.bad {
+  background: #fef2f2;
+  border: 1rpx solid #fecaca;
+}
+
+.rev-main-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.rev-label {
+  font-size: 25rpx;
+  color: #374151;
+}
+
+.rev-score {
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #059669;
+}
+
+.rev-result.bad .rev-score {
+  color: #dc2626;
+  font-size: 30rpx;
+}
+
+.rev-explain {
+  display: block;
+  font-size: 23rpx;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.policy-list {
+  margin-top: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.policy-item {
+  font-size: 24rpx;
+  color: #4b5563;
+  line-height: 1.65;
+}

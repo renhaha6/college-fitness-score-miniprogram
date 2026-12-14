@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "大学生体测成绩计算器",
+  "usingComponents": {
+    "score-ring": "../../components/score-ring/index",
+    "share-poster": "../../components/share-poster/index",
+    "ad-slot": "../../components/ad-slot/index"
+  }
+}

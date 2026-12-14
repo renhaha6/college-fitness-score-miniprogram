@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "历史体测成绩记录",
+  "usingComponents": {
+    "share-poster": "../../components/share-poster/index",
+    "ad-slot": "../../components/ad-slot/index"
+  }
+}

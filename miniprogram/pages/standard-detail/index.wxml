@@ -1,0 +1,118 @@
+<view class="page-container">
+  <view class="card">
+    <view class="card-title-row">
+      <text class="card-title">{{seoTitle}}</text>
+      <text class="badge badge-excellent">{{weightText}}</text>
+    </view>
+    <text class="detail-desc">{{description}}</text>
+
+    <view wx:if="{{!lockGender && !isBonusOnly}}" class="segment-group gender-switch">
+      <view
+        class="segment-item {{gender === 'male' ? 'active' : ''}}"
+        data-gender="male"
+        bindtap="onSwitchGender"
+      >大学男生</view>
+      <view
+        class="segment-item {{gender === 'female' ? 'active' : ''}}"
+        data-gender="female"
+        bindtap="onSwitchGender"
+      >大学女生</view>
+    </view>
+  </view>
+
+  <!-- 仅附加分专题 -->
+  <view wx:if="{{isBonusOnly}}" class="card">
+    <text class="card-title">男女附加分档位总表（超出100分基准）</text>
+    <view class="table-wrap mt">
+      <view class="table-row table-head">
+        <text class="c-sm">加分</text>
+        <text class="c-val">男引体</text>
+        <text class="c-val">男1000m</text>
+        <text class="c-val">女仰卧</text>
+        <text class="c-val">女800m</text>
+      </view>
+      <view class="table-row" wx:for="{{bonusPairRows}}" wx:key="bonus">
+        <text class="c-sm bold green tabular-num">+{{item.bonus}}</text>
+        <text class="c-val tabular-num">{{item.maleStrength}}</text>
+        <text class="c-val tabular-num">{{item.maleEndurance}}</text>
+        <text class="c-val tabular-num">{{item.femaleStrength}}</text>
+        <text class="c-val tabular-num">{{item.femaleEndurance}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- BMI 专题 -->
+  <view wx:elif="{{isBmi}}" class="card">
+    <text class="card-title">{{gender === 'male' ? '男生' : '女生'}} BMI 评分对照</text>
+    <view class="table-wrap mt">
+      <view class="table-row table-head">
+        <text class="c-val">分类</text>
+        <text class="c-val">BMI 范围 (kg/m²)</text>
+        <text class="c-sm">得分</text>
+      </view>
+      <view class="table-row" wx:for="{{bmiRows}}" wx:key="label">
+        <text class="c-val"><text class="badge badge-{{item.tone}}">{{item.label}}</text></text>
+        <text class="c-val tabular-num">{{item.rangeText}}</text>
+        <text class="c-sm bold tabular-num">{{item.score}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 普通单项完整分档表 -->
+  <view wx:else class="card">
+    <text class="card-title">完整单项评分表（《国家学生体质健康标准》2014修订）</text>
+    <view class="table-wrap mt">
+      <view class="table-row table-head">
+        <text class="c-sm">等级</text>
+        <text class="c-sm">分值</text>
+        <text class="c-val">大一、大二</text>
+        <text class="c-val">大三、大四</text>
+      </view>
+      <view class="table-row {{item.highlight ? 'hl-' + item.tone : ''}}" wx:for="{{rows}}" wx:key="score">
+        <text class="c-sm">{{item.tag}}</text>
+        <text class="c-sm bold tabular-num">{{item.score}}</text>
+        <text class="c-val tabular-num">{{item.y12}}</text>
+        <text class="c-val tabular-num">{{item.y34}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 若本项目含加分，直接附带加分表 -->
+  <view wx:if="{{bonusRows.length > 0}}" class="card">
+    <text class="card-title">本项目附加分加分表（最高 +10 分）</text>
+    <view class="table-wrap mt">
+      <view class="table-row table-head">
+        <text class="c-sm">加分</text>
+        <text class="c-val">超额要求</text>
+        <text class="c-val">大一二实测</text>
+        <text class="c-val">大三四实测</text>
+      </view>
+      <view class="table-row" wx:for="{{bonusRows}}" wx:key="bonus">
+        <text class="c-sm bold green tabular-num">+{{item.bonus}}</text>
+        <text class="c-val">{{item.deltaText}}</text>
+        <text class="c-val tabular-num">{{item.y12Abs}}</text>
+        <text class="c-val tabular-num">{{item.y34Abs}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评分规则说明 -->
+  <view class="card">
+    <text class="card-title">评分细则与注意事项</text>
+    <view class="tips-list">
+      <view class="tip-item" wx:for="{{ruleTips}}" wx:key="*this">• {{item}}</view>
+    </view>
+
+    <view class="cta-row">
+      <navigator url="/pages/calculator/index" open-type="switchTab" class="btn-primary cta-btn">
+        立即算分
+      </navigator>
+      <navigator url="/pages/target/index" open-type="switchTab" class="btn-secondary cta-btn">
+        目标分数倒推
+      </navigator>
+    </view>
+  </view>
+
+  <ad-slot slot-key="standardsBottom" />
+  <view class="disclaimer-footer">{{disclaimerShort}}</view>
+</view>

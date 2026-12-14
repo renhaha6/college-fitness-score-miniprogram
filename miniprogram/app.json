@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/calculator/index",
+    "pages/target/index",
+    "pages/standards/index",
+    "pages/profile/index",
+    "pages/standard-detail/index",
+    "pages/graduation/index",
+    "pages/history/index",
+    "pages/about/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "大学生体测成绩计算器",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F5F7F8"
+  },
+  "tabBar": {
+    "color": "#6B7280",
+    "selectedColor": "#059669",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/calculator/index",
+        "text": "算分",
+        "iconPath": "assets/icons/calc.png",
+        "selectedIconPath": "assets/icons/calc-active.png"
+      },
+      {
+        "pagePath": "pages/target/index",
+        "text": "倒推",
+        "iconPath": "assets/icons/target.png",
+        "selectedIconPath": "assets/icons/target-active.png"
+      },
+      {
+        "pagePath": "pages/standards/index",
+        "text": "标准",
+        "iconPath": "assets/icons/standards.png",
+        "selectedIconPath": "assets/icons/standards-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/icons/profile.png",
+        "selectedIconPath": "assets/icons/profile-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

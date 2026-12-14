@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build & test outputs
+dist/
+coverage/
+.vitest/
+
+# WeChat DevTools local private config (contains developer's real AppID)
+project.private.config.json
+miniprogram/miniprogram_npm/
+
+# OS & editor files
+.DS_Store
+*.log
+.vscode/
+.idea/

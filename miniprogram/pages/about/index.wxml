@@ -1,0 +1,37 @@
+<view class="page-container">
+  <view class="card">
+    <view class="about-head">
+      <image class="about-logo" src="/assets/brand/logo-144.png" mode="aspectFit" />
+      <view>
+        <text class="about-title">{{brandName}}</text>
+        <text class="about-ver">v{{version}} · 纯前端本地计算 · 非官方辅助工具</text>
+      </view>
+    </view>
+    <view class="notice-box">{{disclaimerShort}}</view>
+  </view>
+
+  <view class="card">
+    <text class="card-title">评分标准依据</text>
+    <view class="para">
+      本工具内置的大学阶段评分表严格依据教育部印发的《国家学生体质健康标准（2014年修订）》（{{standard.documentNo}}，发布日期：{{standard.publishedDate}}），并对照多所普通高等学校体育教学部公开标准表进行双源交叉核验。
+    </view>
+    <view class="para">
+      本工具不是教育部、国家学生体质健康标准数据管理中心或任何高校教务处/体育部的官方查询系统，亦不提供医疗诊断或个性化运动处方。部分高校可能制定校本附加细则、特殊学制折算规则或免测/补测政策，最终成绩认定请一律以所在学校为准。
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="card-title">边界规则透明说明</text>
+    <view class="bullet" wx:for="{{standard.uncertainties}}" wx:key="*this">• {{item}}</view>
+  </view>
+
+  <view class="card">
+    <text class="card-title">隐私保护与数据说明</text>
+    <view class="bullet">• 免登录即用：本小程序不强制登录，不获取微信头像、昵称、手机号、真实姓名、学校、学号或地理位置。</view>
+    <view class="bullet">• 零云端上传：所有体测成绩、草稿及历史记录仅通过微信本地存储保存在您的当前设备中，不上传至任何服务器，不接入多余第三方统计 SDK。</view>
+    <view class="bullet">• 最小权限原则：仅当您主动点击「保存到相册」导出成绩海报时，才会向系统申请「保存到相册」写入权限；海报默认隐藏身高、体重等具体数值。</view>
+    <view class="bullet">• {{localStorageNotice}}</view>
+
+    <button class="btn-ghost clear-btn" bindtap="onClearData">一键清除本机全部数据</button>
+  </view>
+</view>

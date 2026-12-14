@@ -1,0 +1,130 @@
+<view class="page-container">
+  <view class="notice-box storage-notice">{{localStorageNotice}}</view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{records.length === 0}}" class="card empty-card">
+    <text class="empty-title">还没有保存过体测成绩</text>
+    <text class="empty-sub">在首页录入体测成绩后，点击「保存成绩」即可记录每次测试结果，用于查看趋势与跨学年对比。</text>
+    <navigator url="/pages/calculator/index" open-type="switchTab" class="btn-primary empty-btn">
+      去算分并记录一次
+    </navigator>
+  </view>
+
+  <block wx:else>
+    <!-- 成绩变化趋势柱状图 -->
+    <view class="card">
+      <view class="card-title-row">
+        <text class="card-title">成绩变化趋势</text>
+        <text class="card-subtitle">最近 {{trendBars.length}} 次（按时间顺序）</text>
+      </view>
+      <view class="trend-chart">
+        <view class="trend-col" wx:for="{{trendBars}}" wx:key="id">
+          <text class="trend-val tabular-num">{{item.score}}</text>
+          <view class="trend-bar-track">
+            <view class="trend-bar-fill tone-{{item.tone}}" style="height: {{item.heightPct}}%;"></view>
+          </view>
+          <text class="trend-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 跨学年成绩对比 -->
+    <view wx:if="{{records.length >= 2}}" class="card">
+      <view class="card-title-row">
+        <text class="card-title">不同学年成绩对比</text>
+      </view>
+
+      <view class="compare-pickers">
+        <picker range="{{compareOptions}}" value="{{compareIdxA}}" bindchange="onCompareChangeA">
+          <view class="cmp-picker">{{compareOptions[compareIdxA]}} ▼</view>
+        </picker>
+        <text class="cmp-vs">VS</text>
+        <picker range="{{compareOptions}}" value="{{compareIdxB}}" bindchange="onCompareChangeB">
+          <view class="cmp-picker">{{compareOptions[compareIdxB]}} ▼</view>
+        </picker>
+      </view>
+
+      <view wx:if="{{comparison}}" class="cmp-result">
+        <view class="cmp-summary">
+          <text class="cmp-summary-label">总分变化（{{comparison.older.gradeName}} → {{comparison.newer.gradeName}}）</text>
+          <text class="cmp-summary-diff tabular-num {{comparison.totalDiff >= 0 ? 'up' : 'down'}}">
+            {{comparison.totalDiff > 0 ? '+' + comparison.totalDiff : comparison.totalDiff}} 分
+          </text>
+        </view>
+        <view class="cmp-item-row" wx:for="{{compareDiffViews}}" wx:key="name">
+          <text class="cmp-item-name">{{item.name}}</text>
+          <text class="cmp-item-vals tabular-num">{{item.olderScore}} → {{item.newerScore}}</text>
+          <text class="cmp-item-diff tabular-num {{item.positive ? 'up' : item.negative ? 'down' : ''}}">
+            {{item.diffText}}
+          </text>
+        </view>
+      </view>
+      <view wx:else class="cmp-same-tip">请选择两条不同记录进行对比</view>
+    </view>
+
+    <!-- 历史记录列表 -->
+    <view class="card">
+      <view class="card-title-row">
+        <text class="card-title">全部历史记录（{{records.length}}）</text>
+        <text class="clear-all-link" bindtap="onClearAll">清空全部</text>
+      </view>
+
+      <view class="record-card" wx:for="{{records}}" wx:key="id">
+        <view class="record-top">
+          <view>
+            <text class="record-title">{{item.academicYear}} · {{item.gradeName}}</text>
+            <text class="record-sub">{{item.testDate}}{{item.note ? ' · ' + item.note : ''}}</text>
+          </view>
+          <view class="record-score-col">
+            <text class="record-score tabular-num">{{item.totalScore}}</text>
+            <text class="record-grade">{{item.gradeLabel}}</text>
+          </view>
+        </view>
+
+        <view class="record-meta">
+          标准分 {{item.standardScore}} · 附加分 +{{item.bonusScore}}
+        </view>
+
+        <view class="record-actions">
+          <text class="rec-btn" data-id="{{item.id}}" bindtap="onShareRecordPoster">生成海报</text>
+          <text class="rec-btn" data-id="{{item.id}}" bindtap="onEditRecord">修改信息</text>
+          <text class="rec-btn danger" data-id="{{item.id}}" bindtap="onDeleteRecord">删除</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <ad-slot slot-key="historyBottom" />
+  <view class="disclaimer-footer">{{disclaimerShort}}</view>
+
+  <!-- 修改记录弹窗 -->
+  <view wx:if="{{showEditModal}}" class="modal-mask" bindtap="onCloseEditModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="card-title-row">
+        <text class="card-title">修改历史记录信息</text>
+        <text class="modal-close" bindtap="onCloseEditModal">取消</text>
+      </view>
+      <view class="modal-field">
+        <text class="modal-label">学年</text>
+        <input class="modal-input" value="{{editAcademicYear}}" data-field="editAcademicYear" bindinput="onEditFieldInput" />
+      </view>
+      <view class="modal-field">
+        <text class="modal-label">年级</text>
+        <input class="modal-input" value="{{editGradeName}}" data-field="editGradeName" bindinput="onEditFieldInput" />
+      </view>
+      <view class="modal-field">
+        <text class="modal-label">测试日期</text>
+        <picker mode="date" value="{{editTestDate}}" bindchange="onEditDateChange">
+          <view class="modal-picker">{{editTestDate}} ›</view>
+        </picker>
+      </view>
+      <view class="modal-field">
+        <text class="modal-label">备注</text>
+        <input class="modal-input" value="{{editNote}}" data-field="editNote" bindinput="onEditFieldInput" />
+      </view>
+      <button class="btn-primary" bindtap="onConfirmEdit">保存修改</button>
+    </view>
+  </view>
+
+  <share-poster visible="{{showPoster}}" payload="{{posterPayload}}" bind:close="onClosePoster" />
+</view>

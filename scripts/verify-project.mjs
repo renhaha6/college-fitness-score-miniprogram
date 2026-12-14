@@ -1,0 +1,132 @@
+/**
+ * 微信小程序工程完整性、SEO 配置、隐私合规与包体积静态检查脚本
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const mpRoot = path.join(root, 'miniprogram');
+
+const errors = [];
+const info = [];
+
+function assert(cond, msg) {
+  if (!cond) {
+    errors.push(msg);
+  }
+}
+
+function readJson(filePath) {
+  const raw = fs.readFileSync(filePath, 'utf8');
+  return JSON.parse(raw);
+}
+
+// 1. project.config.json 检查
+const projectConfig = readJson(path.join(root, 'project.config.json'));
+assert(projectConfig.miniprogramRoot === 'miniprogram/', 'project.config.json miniprogramRoot 应为 miniprogram/');
+assert(
+  projectConfig.appid === 'touristappid' || projectConfig.appid.startsWith('__REPLACE'),
+  `project.config.json 不得提交伪造或私密 AppID，当前为: ${projectConfig.appid}`
+);
+info.push(`project.config.json 校验通过（appid=${projectConfig.appid}）`);
+
+// 2. app.json 页面与 tabBar 检查
+const appJson = readJson(path.join(mpRoot, 'app.json'));
+assert(Array.isArray(appJson.pages) && appJson.pages.length >= 6, 'app.json pages 数量异常');
+
+for (const pagePath of appJson.pages) {
+  for (const ext of ['.ts', '.json', '.wxml', '.wxss']) {
+    const full = path.join(mpRoot, `${pagePath}${ext}`);
+    assert(fs.existsSync(full), `缺失页面文件: miniprogram/${pagePath}${ext}`);
+  }
+  // 检查组件引用路径
+  const pageJsonPath = path.join(mpRoot, `${pagePath}.json`);
+  if (fs.existsSync(pageJsonPath)) {
+    const pageJson = readJson(pageJsonPath);
+    const comps = pageJson.usingComponents || {};
+    for (const [compName, relPath] of Object.entries(comps)) {
+      const compBase = path.resolve(path.dirname(pageJsonPath), relPath);
+      for (const ext of ['.ts', '.json', '.wxml', '.wxss']) {
+        assert(
+          fs.existsSync(`${compBase}${ext}`),
+          `页面 ${pagePath} 引用组件 ${compName} 缺失文件: ${relPath}${ext}`
+        );
+      }
+    }
+  }
+}
+info.push(`app.json 全部 ${appJson.pages.length} 个页面及其四件套与组件引用完整`);
+
+for (const tab of appJson.tabBar.list) {
+  assert(appJson.pages.includes(tab.pagePath), `tabBar 页面不在 app.json pages 中: ${tab.pagePath}`);
+  for (const iconKey of ['iconPath', 'selectedIconPath']) {
+    const iconFull = path.join(mpRoot, tab[iconKey]);
+    assert(fs.existsSync(iconFull), `缺失 tabBar 图标: ${tab[iconKey]}`);
+    if (fs.existsSync(iconFull)) {
+      const stat = fs.statSync(iconFull);
+      assert(stat.size <= 40 * 1024, `tabBar 图标超过微信 40KB 限制: ${tab[iconKey]} (${stat.size}B)`);
+    }
+  }
+}
+info.push(`tabBar 全部 ${appJson.tabBar.list.length} 个导航项及 8 枚 PNG 图标合规`);
+
+// 3. sitemap.json 检查（符合微信 5120 UTF-8 字符限制，且禁止收录私人历史页）
+const sitemapPath = path.join(mpRoot, 'sitemap.json');
+const sitemapRaw = fs.readFileSync(sitemapPath, 'utf8');
+assert(sitemapRaw.length <= 5120, `sitemap.json 超过微信 5120 字符限制: ${sitemapRaw.length}`);
+const sitemap = JSON.parse(sitemapRaw);
+const historyRule = sitemap.rules.find((r) => r.page === 'pages/history/index');
+assert(historyRule && historyRule.action === 'disallow', 'sitemap.json 必须禁止收录 pages/history/index');
+const calcRule = sitemap.rules.find((r) => r.page === 'pages/calculator/index');
+assert(calcRule && calcRule.action === 'allow', 'sitemap.json 必须允许收录 pages/calculator/index');
+info.push(`sitemap.json 校验通过（${sitemapRaw.length} 字符，私人历史页已配置 disallow）`);
+
+// 4. 隐私红线静态扫描 & 包体积统计
+const FORBIDDEN_APIS = [
+  'wx.login',
+  'wx.getUserProfile',
+  'wx.getUserInfo',
+  'wx.getLocation',
+  'wx.getFuzzyLocation',
+  'wx.request(',
+  'wx.uploadFile',
+];
+
+let totalBytes = 0;
+function walkDir(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkDir(full);
+    } else {
+      totalBytes += fs.statSync(full).size;
+      if (entry.name.endsWith('.ts')) {
+        const content = fs.readFileSync(full, 'utf8');
+        for (const api of FORBIDDEN_APIS) {
+          assert(
+            !content.includes(api),
+            `隐私/纯前端红线违规：${path.relative(root, full)} 包含禁用调用 ${api}`
+          );
+        }
+      }
+    }
+  }
+}
+walkDir(mpRoot);
+
+const totalKb = (totalBytes / 1024).toFixed(1);
+assert(totalBytes < 1024 * 1024, `miniprogram 包体积偏大: ${totalKb} KB`);
+info.push(`miniprogram 零外部请求/零隐私采集静态扫描通过，源码总大小 ${totalKb} KB（远低于 2048 KB 上限）`);
+
+if (errors.length > 0) {
+  console.error('❌ 工程检查未通过：');
+  for (const err of errors) {
+    console.error(`  - ${err}`);
+  }
+  process.exit(1);
+}
+
+console.log('✅ 工程静态完整性与合规检查全部通过：');
+for (const line of info) {
+  console.log(`  - ${line}`);
+}

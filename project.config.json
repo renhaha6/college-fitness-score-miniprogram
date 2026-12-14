@@ -1,0 +1,58 @@
+{
+  "description": "大学生体测成绩计算器微信小程序项目配置（导入微信开发者工具前，请在 project.private.config.json 中填写您自己的真实 AppID，或使用测试号体验）",
+  "packOptions": {
+    "ignore": [
+      { "value": ".eslintrc.js", "type": "file" },
+      { "value": "eslint.config.mjs", "type": "file" },
+      { "value": ".prettierrc", "type": "file" },
+      { "value": "vitest.config.ts", "type": "file" },
+      { "value": "tests", "type": "folder" },
+      { "value": "docs", "type": "folder" },
+      { "value": "scripts", "type": "folder" },
+      { "value": "assets", "type": "folder" },
+      { "value": "coverage", "type": "folder" },
+      { "value": "README.md", "type": "file" }
+    ]
+  },
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "libVersion": "3.7.1",
+  "appid": "touristappid",
+  "projectname": "college-fitness-score-calculator",
+  "condition": {},
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "autoAudits": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
+    "useMultiFrameRuntime": true,
+    "useCompilerPlugins": ["typescript"],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "compileHotReLoad": false,
+    "lazyloadPlaceholderEnable": false,
+    "useStaticServer": true,
+    "showShadowRootInWxmlPanel": true,
+    "packNpmRelationList": [],
+    "ignoreUploadUnusedFiles": true
+  },
+  "simulatorType": "wechat",
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

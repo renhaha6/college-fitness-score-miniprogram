@@ -1,0 +1,29 @@
+{
+  "name": "college-fitness-score-miniprogram",
+  "version": "1.0.0",
+  "description": "大学生体测成绩计算器微信小程序（依据《国家学生体质健康标准（2014年修订）》）",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "build:check": "tsc -p tsconfig.miniprogram.json --noEmit",
+    "lint": "eslint \"miniprogram/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
+    "format": "prettier --write \"miniprogram/**/*.{ts,json,wxml,wxss}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.json\"",
+    "format:check": "prettier --check \"miniprogram/**/*.{ts,json}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
+    "verify:project": "node scripts/verify-project.mjs",
+    "verify:all": "npm run typecheck && npm run build:check && npm run lint && npm run test && npm run verify:project"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "@vitest/coverage-v8": "^3.0.9",
+    "eslint": "^9.22.0",
+    "miniprogram-api-typings": "^4.0.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}

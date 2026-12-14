@@ -1,0 +1,66 @@
+.ring-outer {
+  width: 216rpx;
+  height: 216rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ring-inner {
+  width: 184rpx;
+  height: 184rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-score {
+  font-size: 52rpx;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.05;
+}
+
+.ring-label {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+}
+
+.tone-excellent {
+  color: #059669;
+  background: #ecfdf5;
+}
+
+.tone-good {
+  color: #0284c7;
+  background: #f0f9ff;
+}
+
+.tone-pass {
+  color: #d97706;
+  background: #fffbeb;
+}
+
+.tone-fail {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.tone-muted {
+  color: #4b5563;
+  background: #f1f5f9;
+}
+
+.ring-sub {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #9ca3af;
+}

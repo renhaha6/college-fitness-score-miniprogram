@@ -1,0 +1,45 @@
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.about-logo {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 20rpx;
+}
+
+.about-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #111827;
+}
+
+.about-ver {
+  display: block;
+  font-size: 22rpx;
+  color: #6b7280;
+  margin-top: 4rpx;
+}
+
+.para {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+.bullet {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #4b5563;
+  line-height: 1.65;
+}
+
+.clear-btn {
+  margin-top: 24rpx;
+  color: #dc2626;
+}

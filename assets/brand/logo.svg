@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="100%" stop-color="#D1FAE5" stop-opacity="0.92" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- Background track ring -->
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="34" />
+  <!-- Active fitness progress arc -->
+  <path
+    d="M 256 102 A 154 154 0 1 1 118 324"
+    fill="none"
+    stroke="url(#ring)"
+    stroke-width="34"
+    stroke-linecap="round"
+  />
+  <!-- Center score target / ascending bar emblem -->
+  <rect x="180" y="268" width="32" height="68" rx="16" fill="#FFFFFF" fill-opacity="0.82" />
+  <rect x="240" y="220" width="32" height="116" rx="16" fill="#FFFFFF" fill-opacity="0.92" />
+  <rect x="300" y="170" width="32" height="166" rx="16" fill="#FFFFFF" />
+  <!-- Top accent dot -->
+  <circle cx="118" cy="324" r="12" fill="#A7F3D0" />
+</svg>

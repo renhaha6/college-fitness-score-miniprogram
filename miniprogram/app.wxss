@@ -1,0 +1,247 @@
+/**
+ * 全局设计系统 Tokens 与基础组件样式
+ * 风格：现代运动工具风（轻量化浅色表面 + 活力运动绿 + 高对比数字排版）
+ */
+page {
+  --color-primary: #10b981;
+  --color-primary-deep: #059669;
+  --color-primary-soft: #ecfdf5;
+  --color-primary-border: #a7f3d0;
+
+  --color-bg: #f5f7f8;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-border: #e5eaee;
+
+  --color-text-primary: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #9ca3af;
+
+  --color-excellent: #059669;
+  --color-excellent-bg: #ecfdf5;
+  --color-good: #0284c7;
+  --color-good-bg: #f0f9ff;
+  --color-pass: #d97706;
+  --color-pass-bg: #fffbeb;
+  --color-fail: #dc2626;
+  --color-fail-bg: #fef2f2;
+
+  --radius-sm: 12rpx;
+  --radius-md: 20rpx;
+  --radius-lg: 28rpx;
+  --radius-pill: 999rpx;
+
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+view,
+text,
+input,
+button,
+navigator {
+  box-sizing: border-box;
+}
+
+.page-container {
+  padding: 24rpx 28rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid var(--color-border);
+  box-shadow: 0 4rpx 16rpx rgba(15, 23, 42, 0.03);
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.card-subtitle {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 分段选择器 */
+.segment-group {
+  display: flex;
+  background: #edf1f4;
+  border-radius: var(--radius-md);
+  padding: 6rpx;
+  gap: 6rpx;
+}
+
+.segment-item {
+  flex: 1;
+  text-align: center;
+  height: 68rpx;
+  line-height: 68rpx;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: all 0.18s ease;
+}
+
+.segment-item.active {
+  background: var(--color-surface);
+  color: var(--color-primary-deep);
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.08);
+}
+
+/* 等级语义标签（颜色 + 文字双重表达） */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 18rpx;
+  border-radius: var(--radius-pill);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.badge-excellent {
+  color: var(--color-excellent);
+  background: var(--color-excellent-bg);
+}
+
+.badge-good {
+  color: var(--color-good);
+  background: var(--color-good-bg);
+}
+
+.badge-pass {
+  color: var(--color-pass);
+  background: var(--color-pass-bg);
+}
+
+.badge-fail {
+  color: var(--color-fail);
+  background: var(--color-fail-bg);
+}
+
+.badge-muted {
+  color: var(--color-text-secondary);
+  background: #f1f5f9;
+}
+
+/* 按钮体系 */
+.btn-primary {
+  background: var(--color-primary-deep);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  text-align: center;
+  border: none;
+  padding: 0 32rpx;
+}
+
+.btn-primary::after,
+.btn-secondary::after,
+.btn-ghost::after {
+  border: none;
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+}
+
+.btn-secondary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  border: 1rpx solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 28rpx;
+}
+
+.btn-ghost {
+  background: #f3f6f8;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-md);
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 24rpx;
+}
+
+/* 提示条与免责声明 */
+.notice-box {
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-md);
+  padding: 20rpx 24rpx;
+  border-left: 6rpx solid var(--color-primary);
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.disclaimer-footer {
+  margin-top: 16rpx;
+  padding: 20rpx 12rpx 8rpx;
+  font-size: 22rpx;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 进度条 */
+.progress-track {
+  height: 12rpx;
+  background: #edf1f4;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  transition: width 0.25s ease;
+}
+
+.progress-fill.excellent {
+  background: var(--color-excellent);
+}
+
+.progress-fill.good {
+  background: var(--color-good);
+}
+
+.progress-fill.pass {
+  background: var(--color-pass);
+}
+
+.progress-fill.fail {
+  background: var(--color-fail);
+}

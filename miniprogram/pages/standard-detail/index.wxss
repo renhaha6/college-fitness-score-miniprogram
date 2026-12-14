@@ -1,0 +1,90 @@
+.detail-desc {
+  display: block;
+  font-size: 25rpx;
+  color: #4b5563;
+  line-height: 1.65;
+}
+
+.gender-switch {
+  margin-top: 20rpx;
+}
+
+.mt {
+  margin-top: 16rpx;
+}
+
+.table-wrap {
+  border: 1rpx solid #e5eaee;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.table-row {
+  display: flex;
+  align-items: center;
+  padding: 15rpx 12rpx;
+  border-bottom: 1rpx solid #f1f5f9;
+  font-size: 23rpx;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-head {
+  background: #f8fafc;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.hl-excellent {
+  background: #f2fcf7;
+}
+
+.hl-good {
+  background: #f4faff;
+}
+
+.hl-pass {
+  background: #fffdf2;
+}
+
+.c-sm {
+  width: 96rpx;
+  text-align: center;
+}
+
+.c-val {
+  flex: 1;
+  text-align: center;
+  color: #1f2937;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.green {
+  color: #059669;
+}
+
+.tips-list {
+  margin-top: 14rpx;
+}
+
+.tip-item {
+  font-size: 24rpx;
+  color: #4b5563;
+  line-height: 1.7;
+  margin-bottom: 8rpx;
+}
+
+.cta-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+
+.cta-btn {
+  flex: 1;
+}

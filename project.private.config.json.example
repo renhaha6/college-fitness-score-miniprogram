@@ -1,0 +1,7 @@
+{
+  "description": "复制本文件为 project.private.config.json 并填入您自己的真实微信小程序 AppID（该文件已被 .gitignore 忽略，不会提交到代码仓库）",
+  "appid": "__REPLACE_WITH_YOUR_WECHAT_APPID__",
+  "setting": {
+    "compileHotReLoad": true
+  }
+}

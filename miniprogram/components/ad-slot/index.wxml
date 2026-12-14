@@ -1,0 +1,3 @@
+<view wx:if="{{visible}}" class="ad-slot-wrapper">
+  <ad unit-id="{{unitId}}" binderror="onAdError" bindclose="onAdClose"></ad>
+</view>

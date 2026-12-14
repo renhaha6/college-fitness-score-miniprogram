@@ -1,0 +1,7 @@
+<view class="ring-outer" style="{{ringStyle}}">
+  <view class="ring-inner">
+    <text class="ring-score tabular-num">{{scoreDisplay}}</text>
+    <text class="ring-label tone-{{tone}}">{{label}}</text>
+    <text class="ring-sub">{{subLabel}}</text>
+  </view>
+</view>

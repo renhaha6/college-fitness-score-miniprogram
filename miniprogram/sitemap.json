@@ -1,0 +1,52 @@
+{
+  "desc": "允许微信搜一搜收录公开体测工具及评分标准页面，禁止收录本地私人历史记录页面",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "pages/history/index",
+      "priority": 100
+    },
+    {
+      "action": "disallow",
+      "page": "pages/profile/index",
+      "priority": 90
+    },
+    {
+      "action": "allow",
+      "page": "pages/standard-detail/index",
+      "params": ["item"],
+      "matching": "inclusive",
+      "priority": 80
+    },
+    {
+      "action": "allow",
+      "page": "pages/calculator/index",
+      "priority": 70
+    },
+    {
+      "action": "allow",
+      "page": "pages/target/index",
+      "priority": 70
+    },
+    {
+      "action": "allow",
+      "page": "pages/standards/index",
+      "priority": 70
+    },
+    {
+      "action": "allow",
+      "page": "pages/graduation/index",
+      "priority": 70
+    },
+    {
+      "action": "allow",
+      "page": "pages/about/index",
+      "priority": 60
+    },
+    {
+      "action": "disallow",
+      "page": "*",
+      "priority": 1
+    }
+  ]
+}
