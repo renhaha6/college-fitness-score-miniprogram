@@ -47,16 +47,12 @@
       <view wx:if="{{comparison}}" class="cmp-result">
         <view class="cmp-summary">
           <text class="cmp-summary-label">总分变化（{{comparison.older.gradeName}} → {{comparison.newer.gradeName}}）</text>
-          <text class="cmp-summary-diff tabular-num {{comparison.totalDiff >= 0 ? 'up' : 'down'}}">
-            {{comparison.totalDiff > 0 ? '+' + comparison.totalDiff : comparison.totalDiff}} 分
-          </text>
+          <text class="cmp-summary-diff tabular-num {{comparison.totalDiff >= 0 ? 'up' : 'down'}}">{{comparison.totalDiff > 0 ? '+' + comparison.totalDiff : comparison.totalDiff}} 分</text>
         </view>
         <view class="cmp-item-row" wx:for="{{compareDiffViews}}" wx:key="name">
           <text class="cmp-item-name">{{item.name}}</text>
           <text class="cmp-item-vals tabular-num">{{item.olderScore}} → {{item.newerScore}}</text>
-          <text class="cmp-item-diff tabular-num {{item.positive ? 'up' : item.negative ? 'down' : ''}}">
-            {{item.diffText}}
-          </text>
+          <text class="cmp-item-diff tabular-num {{item.positive ? 'up' : item.negative ? 'down' : ''}}">{{item.diffText}}</text>
         </view>
       </view>
       <view wx:else class="cmp-same-tip">请选择两条不同记录进行对比</view>

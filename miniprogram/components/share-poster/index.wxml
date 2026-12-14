@@ -18,7 +18,7 @@
       <image
         wx:elif="{{imagePath}}"
         src="{{imagePath}}"
-        mode="widthFix"
+        mode="aspectFit"
         class="poster-image"
         show-menu-by-longpress="{{true}}"
       />

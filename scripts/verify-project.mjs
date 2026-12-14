@@ -143,6 +143,10 @@ function walkDir(dir) {
           !/<view class="card-title-row">\s*<view>/.test(content),
           `布局告警：${rel} 中 .card-title-row 内的标题容器应使用 .card-title-main 以防标题与副标题同行粘连`
         );
+        assert(
+          !/<text\b[^>]*>[^<]*\n[^<]*<\/text>/.test(content),
+          `排版告警：${rel} 存在包含原始换行的 <text> 标签，微信小程序会渲染空行导致垂直错位`
+        );
       }
     }
   }

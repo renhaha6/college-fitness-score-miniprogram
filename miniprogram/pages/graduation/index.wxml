@@ -33,7 +33,7 @@
     <text class="card-title">录入各学年体测成绩（0 ~ 120）</text>
 
     <view class="year-row" wx:for="{{otherYearLabels}}" wx:key="*this">
-      <text class="year-label">{{item}}学年</text>
+      <text class="year-label">{{item}}</text>
       <view class="year-input-box">
         <input
           class="year-input tabular-num"
@@ -131,9 +131,7 @@
     <view wx:elif="{{reverseResult && reverseResult.valid}}" class="rev-result {{reverseResult.reachable ? 'ok' : 'bad'}}">
       <view class="rev-main-row">
         <text class="rev-label">毕业当年至少需要：</text>
-        <text class="rev-score tabular-num">
-          {{reverseResult.reachable ? reverseResult.requiredGraduationYearScore + ' 分' : '超出上限（不可达）'}}
-        </text>
+        <text class="rev-score tabular-num">{{reverseResult.reachable ? reverseResult.requiredGraduationYearScore + ' 分' : '超出上限（不可达）'}}</text>
       </view>
       <text class="rev-explain">{{reverseResult.explanation}}</text>
     </view>

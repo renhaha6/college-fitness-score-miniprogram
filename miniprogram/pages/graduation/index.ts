@@ -8,6 +8,10 @@ import {
 } from '../../core/graduation/index';
 import { APP_CONFIG, SHARE_PRESETS } from '../../services/appConfig';
 
+function formatOtherYearLabel(label: string): string {
+  return label.endsWith('学年') ? label : `${label}学年`;
+}
+
 Page({
   data: {
     disclaimerShort: APP_CONFIG.disclaimerShort,
@@ -18,7 +22,7 @@ Page({
       { key: '2-year' as AcademicSystem, label: '二年制专升本' },
     ],
     activeSystem: '4-year' as AcademicSystem,
-    otherYearLabels: ['大一', '大二', '大三'],
+    otherYearLabels: ['大一学年', '大二学年', '大三学年'],
     otherYearInputs: ['', '', ''],
     graduationYearLabel: '大四（毕业学年）',
     graduationYearInput: '',
@@ -38,7 +42,7 @@ Page({
   onSelectSystem(e: WechatMiniprogram.TouchEvent) {
     const system = e.currentTarget.dataset.system as AcademicSystem;
     const labels = getPresetYearsForSystem(system);
-    const otherYearLabels = labels.slice(0, -1);
+    const otherYearLabels = labels.slice(0, -1).map(formatOtherYearLabel);
     const graduationYearLabel = labels[labels.length - 1];
     const otherYearInputs = otherYearLabels.map((_, idx) => this.data.otherYearInputs[idx] ?? '');
 

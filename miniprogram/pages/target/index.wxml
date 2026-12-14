@@ -142,9 +142,7 @@
     <!-- 状态 B：目标不可达 -->
     <view wx:elif="{{prediction.status === 'unreachable'}}" class="status-box fail">
       <text class="status-title">当前条件下无法达到 {{targetScore}} 分（差 {{shortfallText}} 分）</text>
-      <text class="status-body">
-        按您当前锁定成绩及能力约束，全部项目最高可达 {{theoreticalMaxText}} 分。可尝试放宽能力范围、开启附加分或适当调整目标总分。
-      </text>
+      <text class="status-body">按您当前锁定成绩及能力约束，全部项目最高可达 {{theoreticalMaxText}} 分。可尝试放宽能力范围、开启附加分或适当调整目标总分。</text>
     </view>
 
     <!-- 不可达时的理论最高参考组合 -->
@@ -175,9 +173,7 @@
           </view>
           <view class="plan-badge-col">
             <text class="plan-verified tabular-num">核验 {{plan.verifiedTotalText}} 分</text>
-            <text class="plan-sub-score tabular-num">
-              标准 {{plan.verifiedStandardText}}{{plan.verifiedBonus > 0 ? ' + 加分 ' + plan.verifiedBonus : ''}}
-            </text>
+            <text class="plan-sub-score tabular-num">标准 {{plan.verifiedStandardText}}{{plan.verifiedBonus > 0 ? ' + 加分 ' + plan.verifiedBonus : ''}}</text>
           </view>
         </view>
 
@@ -190,9 +186,7 @@
             <text class="plan-item-req">{{it.requirementText}}</text>
           </view>
           <view class="plan-item-right">
-            <text class="plan-item-score tabular-num">
-              {{it.standardScore}}分{{it.bonusScore > 0 ? ' +' + it.bonusScore : ''}}
-            </text>
+            <text class="plan-item-score tabular-num">{{it.standardScore}}分{{it.bonusScore > 0 ? ' +' + it.bonusScore : ''}}</text>
             <text class="plan-item-contrib tabular-num">贡献 {{it.contributionText}}</text>
           </view>
         </view>
@@ -305,9 +299,7 @@
       <!-- 待倒推：可选展开能力范围/预期成绩 -->
       <view wx:else class="unlocked-constraint-area">
         <view class="constraint-toggle-row" data-key="{{item.key}}" bindtap="onToggleConstraintPanel">
-          <text class="constraint-toggle-text">
-            {{constraints[item.key].expectedText || constraints[item.key].minText || constraints[item.key].maxText ? '已设能力约束（点击调整）' : '可选：设置预期成绩或能力范围'}}
-          </text>
+          <text class="constraint-toggle-text">{{constraints[item.key].expectedText || constraints[item.key].minText || constraints[item.key].maxText ? '已设能力约束（点击调整）' : '可选：设置预期成绩或能力范围'}}</text>
           <text class="constraint-arrow">{{constraints[item.key].expanded ? '收起 ▲' : '展开 ▼'}}</text>
         </view>
 

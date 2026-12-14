@@ -83,13 +83,13 @@
     <view class="table-wrap mt">
       <view class="table-row table-head">
         <text class="c-sm">加分</text>
-        <text class="c-val">超额要求</text>
+        <text class="c-val c-delta">超额要求</text>
         <text class="c-val">大一二实测</text>
         <text class="c-val">大三四实测</text>
       </view>
       <view class="table-row" wx:for="{{bonusRows}}" wx:key="bonus">
         <text class="c-sm bold green tabular-num">+{{item.bonus}}</text>
-        <text class="c-val">{{item.deltaText}}</text>
+        <text class="c-val c-delta">{{item.deltaText}}</text>
         <text class="c-val tabular-num">{{item.y12Abs}}</text>
         <text class="c-val tabular-num">{{item.y34Abs}}</text>
       </view>

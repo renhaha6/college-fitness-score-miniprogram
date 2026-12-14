@@ -60,6 +60,11 @@
   color: #1f2937;
 }
 
+.c-delta {
+  flex: 1.65;
+  white-space: nowrap;
+}
+
 .bold {
   font-weight: 700;
 }
@@ -86,7 +91,8 @@
 }
 
 .cta-btn {
-  flex: 1;
-  width: auto;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
+  padding: 0 16rpx;
 }

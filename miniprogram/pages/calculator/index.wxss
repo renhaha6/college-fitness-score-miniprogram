@@ -170,8 +170,8 @@
 }
 
 .summary-card .summary-actions .action-btn {
-  flex: 1;
-  width: auto;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   height: 82rpx;
   line-height: 82rpx;
@@ -211,10 +211,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12rpx;
   margin-bottom: 14rpx;
 }
 
 .item-name-wrap {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10rpx;
@@ -253,6 +256,8 @@
   display: flex;
   align-items: baseline;
   gap: 8rpx;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .item-score {

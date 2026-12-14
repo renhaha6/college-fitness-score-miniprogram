@@ -42,8 +42,10 @@
   <!-- 等级划分与项目权重说明 -->
   <view class="card">
     <view class="card-title-row">
-      <text class="card-title">等级划分与总分结构</text>
-      <text class="card-subtitle">标准分 100 + 附加分 20 = 120</text>
+      <view class="card-title-main">
+        <text class="card-title">等级划分与总分结构</text>
+        <text class="card-subtitle">标准分 100 + 附加分 20 = 120</text>
+      </view>
     </view>
     <view class="grade-strip">
       <view class="grade-pill excellent">
@@ -150,8 +152,10 @@
   <!-- 单项专题入口（SEO 长尾词承接，官方 navigator 链接） -->
   <view class="card">
     <view class="card-title-row">
-      <text class="card-title">各项目独立专题标准</text>
-      <text class="card-subtitle">点击查看详细说明与直达算分</text>
+      <view class="card-title-main">
+        <text class="card-title">各项目独立专题标准</text>
+        <text class="card-subtitle">点击查看详细说明与直达算分</text>
+      </view>
     </view>
     <view class="topic-grid">
       <navigator

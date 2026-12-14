@@ -114,12 +114,13 @@
 }
 
 .page-container .bottom-actions .action-item {
-  flex: 1;
-  width: auto;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   height: 82rpx;
   line-height: 82rpx;
   font-size: 26rpx;
+  padding: 0 16rpx;
 }
 
 .page-container .bottom-actions .action-item.danger {

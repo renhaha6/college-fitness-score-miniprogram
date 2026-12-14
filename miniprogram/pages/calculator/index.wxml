@@ -63,9 +63,7 @@
 
       <view class="summary-metrics">
         <view class="summary-title-row">
-          <text class="summary-heading">
-            {{result && result.isComplete ? '学年体测总分' : '已测项目累计分'}}
-          </text>
+          <text class="summary-heading">{{result && result.isComplete ? '学年体测总分' : '已测项目累计分'}}</text>
           <text
             wx:if="{{result && result.isComplete}}"
             class="badge badge-{{result.grade}}"
