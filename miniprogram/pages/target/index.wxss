@@ -439,3 +439,10 @@
   color: #dc2626;
   margin-top: 4rpx;
 }
+
+.inline-err {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #dc2626;
+  line-height: 1.45;
+}

@@ -23,7 +23,10 @@ function readJson(filePath) {
 
 // 1. project.config.json 检查
 const projectConfig = readJson(path.join(root, 'project.config.json'));
-assert(projectConfig.miniprogramRoot === 'miniprogram/', 'project.config.json miniprogramRoot 应为 miniprogram/');
+assert(
+  projectConfig.miniprogramRoot === 'miniprogram/',
+  'project.config.json miniprogramRoot 应为 miniprogram/'
+);
 assert(
   projectConfig.appid === 'touristappid' || projectConfig.appid.startsWith('__REPLACE'),
   `project.config.json 不得提交伪造或私密 AppID，当前为: ${projectConfig.appid}`
@@ -58,13 +61,19 @@ for (const pagePath of appJson.pages) {
 info.push(`app.json 全部 ${appJson.pages.length} 个页面及其四件套与组件引用完整`);
 
 for (const tab of appJson.tabBar.list) {
-  assert(appJson.pages.includes(tab.pagePath), `tabBar 页面不在 app.json pages 中: ${tab.pagePath}`);
+  assert(
+    appJson.pages.includes(tab.pagePath),
+    `tabBar 页面不在 app.json pages 中: ${tab.pagePath}`
+  );
   for (const iconKey of ['iconPath', 'selectedIconPath']) {
     const iconFull = path.join(mpRoot, tab[iconKey]);
     assert(fs.existsSync(iconFull), `缺失 tabBar 图标: ${tab[iconKey]}`);
     if (fs.existsSync(iconFull)) {
       const stat = fs.statSync(iconFull);
-      assert(stat.size <= 40 * 1024, `tabBar 图标超过微信 40KB 限制: ${tab[iconKey]} (${stat.size}B)`);
+      assert(
+        stat.size <= 40 * 1024,
+        `tabBar 图标超过微信 40KB 限制: ${tab[iconKey]} (${stat.size}B)`
+      );
     }
   }
 }
@@ -76,12 +85,15 @@ const sitemapRaw = fs.readFileSync(sitemapPath, 'utf8');
 assert(sitemapRaw.length <= 5120, `sitemap.json 超过微信 5120 字符限制: ${sitemapRaw.length}`);
 const sitemap = JSON.parse(sitemapRaw);
 const historyRule = sitemap.rules.find((r) => r.page === 'pages/history/index');
-assert(historyRule && historyRule.action === 'disallow', 'sitemap.json 必须禁止收录 pages/history/index');
+assert(
+  historyRule && historyRule.action === 'disallow',
+  'sitemap.json 必须禁止收录 pages/history/index'
+);
 const calcRule = sitemap.rules.find((r) => r.page === 'pages/calculator/index');
 assert(calcRule && calcRule.action === 'allow', 'sitemap.json 必须允许收录 pages/calculator/index');
 info.push(`sitemap.json 校验通过（${sitemapRaw.length} 字符，私人历史页已配置 disallow）`);
 
-// 4. 隐私红线静态扫描 & 包体积统计
+// 4. 隐私红线、WeChat 兼容性与 SEO 静态扫描 & 包体积统计
 const FORBIDDEN_APIS = [
   'wx.login',
   'wx.getUserProfile',
@@ -92,6 +104,8 @@ const FORBIDDEN_APIS = [
   'wx.uploadFile',
 ];
 
+const tabBarPagePaths = new Set(appJson.tabBar.list.map((t) => `/${t.pagePath}`));
+
 let totalBytes = 0;
 function walkDir(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -100,13 +114,30 @@ function walkDir(dir) {
       walkDir(full);
     } else {
       totalBytes += fs.statSync(full).size;
+      const rel = path.relative(root, full);
       if (entry.name.endsWith('.ts')) {
         const content = fs.readFileSync(full, 'utf8');
         for (const api of FORBIDDEN_APIS) {
-          assert(
-            !content.includes(api),
-            `隐私/纯前端红线违规：${path.relative(root, full)} 包含禁用调用 ${api}`
-          );
+          assert(!content.includes(api), `隐私/纯前端红线违规：${rel} 包含禁用调用 ${api}`);
+        }
+      } else if (entry.name.endsWith('.wxss')) {
+        const content = fs.readFileSync(full, 'utf8');
+        assert(
+          !/(^|[\s{;])inset\s*:/m.test(content),
+          `WXSS 兼容性告警：${rel} 使用了 inset 简写，请改为 top/right/bottom/left`
+        );
+      } else if (entry.name.endsWith('.wxml')) {
+        const content = fs.readFileSync(full, 'utf8');
+        const navMatches = content.matchAll(/<navigator\b([^>]*)>/g);
+        for (const m of navMatches) {
+          const attrs = m[1];
+          const urlMatch = attrs.match(/url="([^"?]+)/);
+          if (urlMatch && tabBarPagePaths.has(urlMatch[1])) {
+            assert(
+              /open-type="switchTab"/.test(attrs),
+              `导航错误：${rel} 跳转到 tabBar 页 ${urlMatch[1]} 必须声明 open-type="switchTab"`
+            );
+          }
         }
       }
     }
@@ -114,9 +145,39 @@ function walkDir(dir) {
 }
 walkDir(mpRoot);
 
+// 5. 自定义组件样式隔离与分享配置检查
+const compRoot = path.join(mpRoot, 'components');
+if (fs.existsSync(compRoot)) {
+  for (const entry of fs.readdirSync(compRoot, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      const compJsonPath = path.join(compRoot, entry.name, 'index.json');
+      if (fs.existsSync(compJsonPath)) {
+        const compJson = readJson(compJsonPath);
+        assert(
+          compJson.styleIsolation === 'apply-shared',
+          `组件 ${entry.name} 建议配置 styleIsolation: "apply-shared" 以继承 app.wxss 全局样式`
+        );
+      }
+    }
+  }
+}
+
+const stdDetailTs = fs.readFileSync(path.join(mpRoot, 'pages/standard-detail/index.ts'), 'utf8');
+assert(
+  /onShareTimeline[\s\S]*query\s*:/.test(stdDetailTs),
+  'pages/standard-detail/index.ts 的 onShareTimeline 必须携带 query 参数'
+);
+const historyTs = fs.readFileSync(path.join(mpRoot, 'pages/history/index.ts'), 'utf8');
+assert(
+  /onShareAppMessage\s*\(/.test(historyTs),
+  'pages/history/index.ts 包含分享海报组件，必须实现 onShareAppMessage 防止泄漏私人路径'
+);
+
 const totalKb = (totalBytes / 1024).toFixed(1);
 assert(totalBytes < 1024 * 1024, `miniprogram 包体积偏大: ${totalKb} KB`);
-info.push(`miniprogram 零外部请求/零隐私采集静态扫描通过，源码总大小 ${totalKb} KB（远低于 2048 KB 上限）`);
+info.push(
+  `miniprogram 零外部请求/零隐私采集/WXSS与组件兼容性静态扫描通过，源码总大小 ${totalKb} KB（远低于 2048 KB 上限）`
+);
 
 if (errors.length > 0) {
   console.error('❌ 工程检查未通过：');

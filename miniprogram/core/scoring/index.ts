@@ -254,12 +254,14 @@ export function scoreDiscreteItem(
 
   // 计算附加分（仅当标准分已达 100 分且该项目为加分项）
   let bonusScore = 0;
-  if (meta.hasBonus && standardScore === 100 && (itemKey === 'strength' || itemKey === 'endurance')) {
+  if (
+    meta.hasBonus &&
+    standardScore === 100 &&
+    (itemKey === 'strength' || itemKey === 'endurance')
+  ) {
     const baseline100 = tiers[0].threshold;
     const bonusTiers = standard.bonusTables[gender][itemKey];
-    const delta = isHigherBetter
-      ? normalizedValue - baseline100
-      : baseline100 - normalizedValue;
+    const delta = isHigherBetter ? normalizedValue - baseline100 : baseline100 - normalizedValue;
 
     for (const bt of bonusTiers) {
       if (delta >= bt.delta - 1e-9) {

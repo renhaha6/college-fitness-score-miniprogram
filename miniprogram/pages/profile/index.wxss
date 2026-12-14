@@ -115,6 +115,10 @@
 
 .action-item {
   flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 82rpx;
+  line-height: 82rpx;
   font-size: 26rpx;
 }
 

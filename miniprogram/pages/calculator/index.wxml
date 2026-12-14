@@ -419,6 +419,7 @@
         >看标准 ›</navigator>
       </view>
       <view wx:if="{{result && result.items.endurance.error}}" class="field-error">{{result.items.endurance.error}}</view>
+      <view wx:elif="{{result && result.items.endurance.warning}}" class="field-warn">{{result.items.endurance.warning}}</view>
     </view>
   </view>
 

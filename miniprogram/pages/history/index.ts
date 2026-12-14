@@ -1,4 +1,5 @@
 import { PosterPayload } from '../../components/share-poster/index';
+import { calculateFitnessScore } from '../../core/scoring/index';
 import { HistoryComparison, HistoryRecord } from '../../core/storage/index';
 import {
   ALL_STANDARD_ITEM_KEYS,
@@ -6,7 +7,7 @@ import {
   getDemographicLabel,
   getItemDisplayName,
 } from '../../data/standards/index';
-import { APP_CONFIG } from '../../services/appConfig';
+import { APP_CONFIG, SHARE_PRESETS } from '../../services/appConfig';
 import { getStorageManager } from '../../services/storageService';
 
 interface TrendBarItem {
@@ -152,11 +153,15 @@ Page({
 
   onConfirmEdit() {
     const { editingId, editAcademicYear, editGradeName, editTestDate, editNote } = this.data;
+    if (!editAcademicYear.trim() || !editGradeName.trim()) {
+      wx.showToast({ title: '学年与年级不能为空', icon: 'none' });
+      return;
+    }
     getStorageManager().updateHistoryRecord(editingId, {
-      academicYear: editAcademicYear,
-      gradeName: editGradeName,
+      academicYear: editAcademicYear.trim(),
+      gradeName: editGradeName.trim(),
       testDate: editTestDate,
-      note: editNote,
+      note: editNote.trim(),
     });
     this.setData({ showEditModal: false });
     this.loadRecords();
@@ -201,16 +206,34 @@ Page({
       return;
     }
     const std = MOE_2014_UNIVERSITY_STANDARD;
+    // 若历史记录保留完整原始输入，按正向评分引擎精确还原各单项附加分、贡献分与 BMI 分类；否则降级使用已存单项分
+    const recomputed =
+      rec.input && Object.keys(rec.input).length > 0
+        ? calculateFitnessScore(rec.input, rec.gender, rec.gradeGroup, std)
+        : null;
+
     const items = ALL_STANDARD_ITEM_KEYS.map((key) => {
+      const weight = std.items[key].weight;
+      if (recomputed && recomputed.testedCount > 0) {
+        const detail = recomputed.items[key];
+        return {
+          name: detail.name,
+          standardScore: detail.standardScore,
+          bonusScore: detail.bonusScore,
+          weightPercent: Math.round(weight * 100),
+          contribution: detail.totalContribution,
+          categoryLabel: detail.categoryLabel,
+          tested: detail.status === 'valid',
+        };
+      }
       const sc = rec.itemScores[key];
       const tested = sc !== undefined;
-      const weight = std.items[key].weight;
       return {
         name: getItemDisplayName(key, rec.gender),
         standardScore: sc ?? 0,
         bonusScore: 0,
         weightPercent: Math.round(weight * 100),
-        contribution: tested ? Math.round(sc! * weight * 10) / 10 : 0,
+        contribution: tested ? Math.round(sc! * weight * 100) / 100 : 0,
         tested,
       };
     });
@@ -236,5 +259,17 @@ Page({
 
   onClosePoster() {
     this.setData({ showPoster: false });
+  },
+
+  onShareAppMessage() {
+    // 始终分享公开算分首页，绝不暴露私人历史页路径与个人身高体重明细
+    const poster = this.data.posterPayload;
+    if (poster && poster.isComplete) {
+      return {
+        title: `我的大学体测成绩 ${poster.totalScore.toFixed(1)} 分（${poster.gradeLabel}），你也来测测！`,
+        path: SHARE_PRESETS.calculator.path,
+      };
+    }
+    return SHARE_PRESETS.calculator;
   },
 });

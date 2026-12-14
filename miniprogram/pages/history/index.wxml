@@ -35,11 +35,11 @@
       </view>
 
       <view class="compare-pickers">
-        <picker range="{{compareOptions}}" value="{{compareIdxA}}" bindchange="onCompareChangeA">
+        <picker class="cmp-picker-wrap" range="{{compareOptions}}" value="{{compareIdxA}}" bindchange="onCompareChangeA">
           <view class="cmp-picker">{{compareOptions[compareIdxA]}} ▼</view>
         </picker>
         <text class="cmp-vs">VS</text>
-        <picker range="{{compareOptions}}" value="{{compareIdxB}}" bindchange="onCompareChangeB">
+        <picker class="cmp-picker-wrap" range="{{compareOptions}}" value="{{compareIdxB}}" bindchange="onCompareChangeB">
           <view class="cmp-picker">{{compareOptions[compareIdxB]}} ▼</view>
         </picker>
       </view>

@@ -51,7 +51,7 @@
         <text class="c-sm">得分</text>
       </view>
       <view class="table-row" wx:for="{{bmiRows}}" wx:key="label">
-        <text class="c-val"><text class="badge badge-{{item.tone}}">{{item.label}}</text></text>
+        <view class="c-val"><text class="badge badge-{{item.tone}}">{{item.label}}</text></view>
         <text class="c-val tabular-num">{{item.rangeText}}</text>
         <text class="c-sm bold tabular-num">{{item.score}}</text>
       </view>

@@ -127,10 +127,20 @@ function isValidRecordShape(raw: unknown): raw is HistoryRecord {
   const r = raw as Record<string, unknown>;
   return (
     typeof r.id === 'string' &&
+    r.id.length > 0 &&
     typeof r.academicYear === 'string' &&
+    typeof r.gradeName === 'string' &&
+    typeof r.testDate === 'string' &&
+    typeof r.createdAt === 'string' &&
     typeof r.totalScore === 'number' &&
     Number.isFinite(r.totalScore) &&
-    (r.gender === 'male' || r.gender === 'female')
+    typeof r.standardScore === 'number' &&
+    Number.isFinite(r.standardScore) &&
+    typeof r.bonusScore === 'number' &&
+    Number.isFinite(r.bonusScore) &&
+    (r.gender === 'male' || r.gender === 'female') &&
+    (r.gradeGroup === 'freshman_sophomore' || r.gradeGroup === 'junior_senior') &&
+    Boolean(r.itemScores && typeof r.itemScores === 'object')
   );
 }
 
@@ -187,9 +197,7 @@ export class LocalStorageManager {
           gender,
           gradeGroup,
           testDate:
-            typeof obj.testDate === 'string' && obj.testDate
-              ? obj.testDate
-              : now.slice(0, 10),
+            typeof obj.testDate === 'string' && obj.testDate ? obj.testDate : now.slice(0, 10),
           note: typeof obj.note === 'string' ? obj.note : undefined,
           input: (obj.input && typeof obj.input === 'object' ? obj.input : {}) as RawFitnessInput,
           standardScore: Number.isFinite(Number(obj.standardScore))
@@ -271,7 +279,9 @@ export class LocalStorageManager {
     }
     return raw
       .filter(isValidRecordShape)
-      .sort((a, b) => b.testDate.localeCompare(a.testDate) || b.createdAt.localeCompare(a.createdAt));
+      .sort(
+        (a, b) => b.testDate.localeCompare(a.testDate) || b.createdAt.localeCompare(a.createdAt)
+      );
   }
 
   public addHistoryRecord(params: {
@@ -337,9 +347,27 @@ export class LocalStorageManager {
     if (idx < 0) {
       return null;
     }
+    const existing = records[idx];
+    const sanitizedPatch = { ...patch };
+    if (typeof sanitizedPatch.academicYear === 'string') {
+      const trimmed = sanitizedPatch.academicYear.trim();
+      sanitizedPatch.academicYear = trimmed || existing.academicYear;
+    }
+    if (typeof sanitizedPatch.gradeName === 'string') {
+      const trimmed = sanitizedPatch.gradeName.trim();
+      sanitizedPatch.gradeName = trimmed || existing.gradeName;
+    }
+    if (typeof sanitizedPatch.testDate === 'string') {
+      const trimmed = sanitizedPatch.testDate.trim();
+      sanitizedPatch.testDate = trimmed || existing.testDate;
+    }
+    if (typeof sanitizedPatch.note === 'string') {
+      const trimmed = sanitizedPatch.note.trim();
+      sanitizedPatch.note = trimmed || undefined;
+    }
     const updated: HistoryRecord = {
-      ...records[idx],
-      ...patch,
+      ...existing,
+      ...sanitizedPatch,
       updatedAt: new Date().toISOString(),
     };
     records[idx] = updated;

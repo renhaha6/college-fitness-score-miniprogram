@@ -49,16 +49,28 @@ describe('BMI 评分边界与分类校验', () => {
 describe('离散档位评定、非插值规则与时间转换', () => {
   it('成绩落于两档位之间时严格按低一档计分，绝不线性插值', () => {
     // 大一大二男生肺活量：60分=3100, 62分=3220 => 3219ml 必须严格记 60 分
-    expect(scoreDiscreteItem('vitalCapacity', 3219, 'male', 'freshman_sophomore').standardScore).toBe(60);
-    expect(scoreDiscreteItem('vitalCapacity', 3220, 'male', 'freshman_sophomore').standardScore).toBe(62);
-    expect(scoreDiscreteItem('vitalCapacity', 3099, 'male', 'freshman_sophomore').standardScore).toBe(50);
+    expect(
+      scoreDiscreteItem('vitalCapacity', 3219, 'male', 'freshman_sophomore').standardScore
+    ).toBe(60);
+    expect(
+      scoreDiscreteItem('vitalCapacity', 3220, 'male', 'freshman_sophomore').standardScore
+    ).toBe(62);
+    expect(
+      scoreDiscreteItem('vitalCapacity', 3099, 'male', 'freshman_sophomore').standardScore
+    ).toBe(50);
 
     // 大一大二男生立定跳远：60分=208, 62分=212 => 211cm 严格记 60 分
-    expect(scoreDiscreteItem('standingLongJump', 211, 'male', 'freshman_sophomore').standardScore).toBe(60);
+    expect(
+      scoreDiscreteItem('standingLongJump', 211, 'male', 'freshman_sophomore').standardScore
+    ).toBe(60);
 
     // 大一大二男生 1000米：80分=3'42"(222s), 85分=3'34"(214s) => 3'35"(215s) 严格记 80 分
-    expect(scoreDiscreteItem('endurance', 215, 'male', 'freshman_sophomore').standardScore).toBe(80);
-    expect(scoreDiscreteItem('endurance', 214, 'male', 'freshman_sophomore').standardScore).toBe(85);
+    expect(scoreDiscreteItem('endurance', 215, 'male', 'freshman_sophomore').standardScore).toBe(
+      80
+    );
+    expect(scoreDiscreteItem('endurance', 214, 'male', 'freshman_sophomore').standardScore).toBe(
+      85
+    );
   });
 
   it('低于最低 10 分档位的成绩严格记 0 分', () => {
@@ -67,28 +79,32 @@ describe('离散档位评定、非插值规则与时间转换', () => {
     expect(scoreDiscreteItem('strength', 5, 'male', 'junior_senior').standardScore).toBe(0);
     expect(scoreDiscreteItem('strength', 6, 'male', 'junior_senior').standardScore).toBe(10);
     expect(scoreDiscreteItem('run50m', 10.2, 'male', 'freshman_sophomore').standardScore).toBe(0);
-    expect(scoreDiscreteItem('sitAndReach', -1.4, 'male', 'freshman_sophomore').standardScore).toBe(0);
+    expect(scoreDiscreteItem('sitAndReach', -1.4, 'male', 'freshman_sophomore').standardScore).toBe(
+      0
+    );
   });
 
   it('坐位体前屈正确支持负值及 0 cm', () => {
-    expect(scoreDiscreteItem('sitAndReach', -1.3, 'male', 'freshman_sophomore').standardScore).toBe(10);
-    expect(scoreDiscreteItem('sitAndReach', -0.3, 'male', 'freshman_sophomore').standardScore).toBe(20);
-    expect(scoreDiscreteItem('sitAndReach', 0, 'male', 'freshman_sophomore').standardScore).toBe(20);
+    expect(scoreDiscreteItem('sitAndReach', -1.3, 'male', 'freshman_sophomore').standardScore).toBe(
+      10
+    );
+    expect(scoreDiscreteItem('sitAndReach', -0.3, 'male', 'freshman_sophomore').standardScore).toBe(
+      20
+    );
+    expect(scoreDiscreteItem('sitAndReach', 0, 'male', 'freshman_sophomore').standardScore).toBe(
+      20
+    );
     expect(scoreDiscreteItem('sitAndReach', -0.8, 'male', 'junior_senior').standardScore).toBe(10);
     expect(scoreDiscreteItem('sitAndReach', -0.9, 'male', 'junior_senior').standardScore).toBe(0);
   });
 
   it('50米跑执行非零进位（7.51 -> 7.6, 7.50 -> 7.5）', () => {
     expect(ceilToTenths(7.5)).toBe(7.5);
-    expect(ceilToTenths(7.50)).toBe(7.5);
+    expect(ceilToTenths(7.5)).toBe(7.5);
     expect(ceilToTenths(7.51)).toBe(7.6);
     expect(ceilToTenths(9.24)).toBe(9.3);
 
-    const res = calculateFitnessScore(
-      { run50m: '7.51' },
-      'female',
-      'freshman_sophomore'
-    );
+    const res = calculateFitnessScore({ run50m: '7.51' }, 'female', 'freshman_sophomore');
     expect(res.items.run50m.normalizedValue).toBe(7.6);
     expect(res.items.run50m.standardScore).toBe(95);
     expect(res.items.run50m.warning).toContain('非零进位');

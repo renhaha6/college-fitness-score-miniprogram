@@ -1,8 +1,5 @@
 import { PosterPayload } from '../../components/share-poster/index';
-import {
-  FitnessScoreResult,
-  calculateFitnessScore,
-} from '../../core/scoring/index';
+import { FitnessScoreResult, calculateFitnessScore } from '../../core/scoring/index';
 import {
   RawFitnessInput,
   formatItemValue,
@@ -82,7 +79,8 @@ function formToRawInput(form: FormState): RawFitnessInput {
 }
 
 function rawInputToForm(raw: RawFitnessInput): FormState {
-  const sitRaw = raw.sitAndReach !== null && raw.sitAndReach !== undefined ? String(raw.sitAndReach).trim() : '';
+  const sitRaw =
+    raw.sitAndReach !== null && raw.sitAndReach !== undefined ? String(raw.sitAndReach).trim() : '';
   const isNeg = sitRaw.startsWith('-');
   const sitAbs = isNeg ? sitRaw.slice(1) : sitRaw.replace(/^\+/, '');
 
@@ -126,14 +124,14 @@ function rawInputToForm(raw: RawFitnessInput): FormState {
 function hasAnyFormValue(form: FormState): boolean {
   return Boolean(
     form.heightCm.trim() ||
-      form.weightKg.trim() ||
-      form.vitalCapacity.trim() ||
-      form.run50m.trim() ||
-      form.sitAndReachAbs.trim() ||
-      form.standingLongJump.trim() ||
-      form.strength.trim() ||
-      form.enduranceMin.trim() ||
-      form.enduranceSec.trim()
+    form.weightKg.trim() ||
+    form.vitalCapacity.trim() ||
+    form.run50m.trim() ||
+    form.sitAndReachAbs.trim() ||
+    form.standingLongJump.trim() ||
+    form.strength.trim() ||
+    form.enduranceMin.trim() ||
+    form.enduranceSec.trim()
   );
 }
 
@@ -186,18 +184,51 @@ Page({
     );
   },
 
+  onShow() {
+    const storage = getStorageManager();
+    const draft = storage.getDraft();
+    const pref = storage.getUserPreference();
+    const formHasVal = hasAnyFormValue(this.data.form);
+    if (!draft && formHasVal && !this.data.showSaveModal && !this.data.showPoster) {
+      // 用户在其他页面点击「清除本机全部数据」后回到首页，同步清空残余输入
+      this.setData(
+        {
+          gender: pref.gender,
+          gradeGroup: pref.gradeGroup,
+          form: { ...EMPTY_FORM },
+          hasDraftToRestore: false,
+        },
+        () => this.recalculate(false)
+      );
+      return;
+    }
+    if (
+      !formHasVal &&
+      (pref.gender !== this.data.gender || pref.gradeGroup !== this.data.gradeGroup)
+    ) {
+      this.setData(
+        {
+          gender: pref.gender,
+          gradeGroup: pref.gradeGroup,
+          hasDraftToRestore: Boolean(draft && hasAnyFormValue(rawInputToForm(draft.input))),
+        },
+        () => this.recalculate(false)
+      );
+    }
+  },
+
   recalculate(persistDraft = true) {
     const { gender, gradeGroup, form } = this.data;
     const rawInput = formToRawInput(form);
     const result = calculateFitnessScore(rawInput, gender, gradeGroup);
 
     const ringLabel = result.isComplete
-      ? result.gradeLabel ?? '已评定'
+      ? (result.gradeLabel ?? '已评定')
       : result.testedCount === 0
         ? '待录入'
         : '已测累计';
     const ringTone = result.isComplete
-      ? result.grade ?? 'muted'
+      ? (result.grade ?? 'muted')
       : result.testedCount > 0
         ? 'muted'
         : 'muted';
@@ -240,6 +271,8 @@ Page({
       if (hasAnyFormValue(form)) {
         storage.saveDraft(gender, gradeGroup, rawInput);
         this.setData({ hasDraftToRestore: false });
+      } else {
+        storage.clearDraft();
       }
     }
   },
@@ -370,8 +403,15 @@ Page({
   },
 
   onConfirmSave() {
-    const { result, form, saveAcademicYear, saveGradeOptions, saveGradeIndex, saveTestDate, saveNote } =
-      this.data;
+    const {
+      result,
+      form,
+      saveAcademicYear,
+      saveGradeOptions,
+      saveGradeIndex,
+      saveTestDate,
+      saveNote,
+    } = this.data;
     if (!result) {
       return;
     }
@@ -399,7 +439,9 @@ Page({
       totalScore: result.totalScore,
       standardScore: result.standardScore,
       bonusScore: result.bonusScore,
-      gradeLabel: result.isComplete ? result.gradeLabel ?? '已评定' : `已测 ${result.testedCount}/7 项`,
+      gradeLabel: result.isComplete
+        ? (result.gradeLabel ?? '已评定')
+        : `已测 ${result.testedCount}/7 项`,
       gradeTone: result.grade ?? 'muted',
       items: result.itemList.map((item) => ({
         name: item.name,

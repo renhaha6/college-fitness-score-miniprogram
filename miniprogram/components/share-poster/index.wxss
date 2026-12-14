@@ -1,6 +1,9 @@
 .poster-mask {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(15, 23, 42, 0.58);
   z-index: 999;
   display: flex;
@@ -89,6 +92,8 @@
 
 .poster-btn {
   flex: 1;
+  width: auto;
+  min-width: 0;
   height: 84rpx;
   line-height: 84rpx;
   font-size: 28rpx;

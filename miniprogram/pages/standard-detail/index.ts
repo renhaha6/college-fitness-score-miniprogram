@@ -193,7 +193,9 @@ Page({
       ruleTips.push('男生引体向上在官方评分表中 78/74/70/66/62 分档为空白，共 15 个有效标准分档。');
     }
     if (meta.hasBonus) {
-      ruleTips.push('该项目同时为国家标准附加分指标，超越 100 分标准后最高可额外获得 10 分附加分。');
+      ruleTips.push(
+        '该项目同时为国家标准附加分指标，超越 100 分标准后最高可额外获得 10 分附加分。'
+      );
     }
 
     this.setData({
@@ -221,6 +223,7 @@ Page({
   onShareTimeline() {
     return {
       title: `${this.data.seoTitle}（国家学生体质健康标准）`,
+      query: `item=${this.data.slug}`,
     };
   },
 });

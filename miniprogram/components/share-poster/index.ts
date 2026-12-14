@@ -37,6 +37,7 @@ interface MinimalCanvas2DContext {
   fill(): void;
   stroke(): void;
   fillText(text: string, x: number, y: number): void;
+  drawImage(image: unknown, dx: number, dy: number, dWidth: number, dHeight: number): void;
 }
 
 function drawRoundedRect(
@@ -152,17 +153,26 @@ Component({
           );
 
           // 超大号总分展示
+          ctx.textAlign = 'left';
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = 'bold 88px sans-serif';
-          ctx.fillText(payload.totalScore.toFixed(1), 78, 232);
+          const scoreStr = payload.totalScore.toFixed(1);
+          ctx.font = scoreStr.length >= 5 ? 'bold 78px sans-serif' : 'bold 88px sans-serif';
+          ctx.fillText(scoreStr, 78, 230);
 
-          // 等级徽章
-          drawRoundedRect(ctx, 315, 174, 152, 54, 27);
+          // 等级徽章（右对齐定位 + 居中文字，避免高分 100+ 或长文案溢出重叠）
+          const badgeW = payload.gradeLabel.length >= 4 ? 196 : 156;
+          const badgeH = 54;
+          const badgeX = width - 80 - badgeW;
+          const badgeY = 174;
+          drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 27);
           ctx.fillStyle = 'rgba(255,255,255,0.22)';
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = 'bold 28px sans-serif';
-          ctx.fillText(payload.gradeLabel, 348, 211);
+          ctx.font =
+            payload.gradeLabel.length >= 5 ? 'bold 24px sans-serif' : 'bold 28px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(payload.gradeLabel, badgeX + badgeW / 2, badgeY + 37);
+          ctx.textAlign = 'left';
 
           // 标准分 & 附加分摘要
           ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -247,26 +257,46 @@ Component({
           ctx.font = '400 18px sans-serif';
           ctx.fillText('依据《国家学生体质健康标准（2014年修订）》测算，仅供参考', 56, 988);
 
-          wx.canvasToTempFilePath(
-            {
-              canvas,
-              fileType: 'png',
-              quality: 1,
-              success: (fileRes) => {
-                this.setData({
-                  imagePath: fileRes.tempFilePath,
-                  generating: false,
-                });
+          const exportPoster = () => {
+            wx.canvasToTempFilePath(
+              {
+                canvas,
+                fileType: 'png',
+                quality: 1,
+                success: (fileRes) => {
+                  this.setData({
+                    imagePath: fileRes.tempFilePath,
+                    generating: false,
+                  });
+                },
+                fail: () => {
+                  this.setData({
+                    generating: false,
+                    errorMsg: '海报导出失败，请稍后重试',
+                  });
+                },
               },
-              fail: () => {
-                this.setData({
-                  generating: false,
-                  errorMsg: '海报导出失败，请稍后重试',
-                });
-              },
-            },
-            this
-          );
+              this
+            );
+          };
+
+          // 若已完成正式发布并配置了官方小程序码图片，则按需绘制在右下角；否则直接导出
+          if (
+            APP_CONFIG.sharePoster.enableMiniProgramCode &&
+            APP_CONFIG.sharePoster.miniProgramCodeAssetPath
+          ) {
+            const qrImg = canvas.createImage();
+            qrImg.onload = () => {
+              ctx.drawImage(qrImg, width - 144, 902, 88, 88);
+              exportPoster();
+            };
+            qrImg.onerror = () => {
+              exportPoster();
+            };
+            qrImg.src = APP_CONFIG.sharePoster.miniProgramCodeAssetPath;
+          } else {
+            exportPoster();
+          }
         });
     },
 
@@ -281,7 +311,7 @@ Component({
           wx.showToast({ title: '已保存到相册', icon: 'success' });
         },
         fail: (err) => {
-          if (err.errMsg && err.errMsg.includes('auth deny')) {
+          if (err.errMsg && /auth\s*den|authorize/i.test(err.errMsg)) {
             wx.showModal({
               title: '需要相册写入权限',
               content: '保存成绩海报仅需「保存到相册」权限，不会读取您的其他照片。是否前往开启？',

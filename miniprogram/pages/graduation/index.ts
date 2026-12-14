@@ -27,6 +27,7 @@ Page({
     reverseTargets: [50, 60, 80, 90],
     reverseTarget: 50,
     customReverseTarget: '',
+    customReverseError: '',
     reverseResult: null as GraduationReverseResult | null,
   },
 
@@ -62,21 +63,55 @@ Page({
   },
 
   onToggleCap100(e: WechatMiniprogram.SwitchChange) {
-    this.setData({ capYearAt100: e.detail.value }, () => this.recalculate());
+    const capYearAt100 = e.detail.value;
+    const custom = this.data.customReverseTarget.trim();
+    const maxAllowed = capYearAt100 ? 100 : 120;
+    let customReverseError = '';
+    if (custom !== '') {
+      const num = Number(custom);
+      if (
+        !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(custom) ||
+        !Number.isFinite(num) ||
+        num < 0 ||
+        num > maxAllowed
+      ) {
+        customReverseError = `自定义目标须在 0 ~ ${maxAllowed} 分之间`;
+      }
+    }
+    this.setData({ capYearAt100, customReverseError }, () => this.recalculate());
   },
 
   onSelectReverseTarget(e: WechatMiniprogram.TouchEvent) {
     const target = Number(e.currentTarget.dataset.target);
-    this.setData({ reverseTarget: target, customReverseTarget: '' }, () => this.recalculate());
+    this.setData({ reverseTarget: target, customReverseTarget: '', customReverseError: '' }, () =>
+      this.recalculate()
+    );
   },
 
   onCustomReverseInput(e: WechatMiniprogram.Input) {
     const val = e.detail.value;
-    const num = Number(val);
-    this.setData({ customReverseTarget: val });
-    if (val.trim() !== '' && Number.isFinite(num) && num >= 0 && num <= 120) {
-      this.setData({ reverseTarget: num }, () => this.recalculate());
+    const trimmed = val.trim();
+    const maxAllowed = this.data.capYearAt100 ? 100 : 120;
+    if (trimmed === '') {
+      this.setData({ customReverseTarget: val, customReverseError: '' });
+      return;
     }
+    const num = Number(trimmed);
+    if (
+      !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(trimmed) ||
+      !Number.isFinite(num) ||
+      num < 0 ||
+      num > maxAllowed
+    ) {
+      this.setData({
+        customReverseTarget: val,
+        customReverseError: `自定义目标须在 0 ~ ${maxAllowed} 分之间`,
+      });
+      return;
+    }
+    this.setData({ customReverseTarget: val, customReverseError: '', reverseTarget: num }, () =>
+      this.recalculate()
+    );
   },
 
   onReset() {
@@ -86,6 +121,7 @@ Page({
         otherYearInputs,
         graduationYearInput: '',
         customReverseTarget: '',
+        customReverseError: '',
         reverseTarget: 50,
       },
       () => this.recalculate()

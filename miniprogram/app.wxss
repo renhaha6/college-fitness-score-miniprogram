@@ -146,8 +146,10 @@ navigator {
   background: #f1f5f9;
 }
 
-/* 按钮体系 */
+/* 按钮体系（显式覆写微信小程序 style: v2 默认 184px 宽度与自动居中外边距） */
 .btn-primary {
+  width: 100%;
+  margin: 0;
   background: var(--color-primary-deep);
   color: #ffffff;
   border-radius: var(--radius-md);
@@ -171,6 +173,8 @@ navigator {
 }
 
 .btn-secondary {
+  width: 100%;
+  margin: 0;
   background: var(--color-primary-soft);
   color: var(--color-primary-deep);
   border: 1rpx solid var(--color-primary-border);
@@ -184,6 +188,8 @@ navigator {
 }
 
 .btn-ghost {
+  width: 100%;
+  margin: 0;
   background: #f3f6f8;
   color: var(--color-text-secondary);
   border-radius: var(--radius-md);

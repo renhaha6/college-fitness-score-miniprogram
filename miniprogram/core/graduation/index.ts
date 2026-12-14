@@ -62,7 +62,16 @@ function parseYearScore(
   if (isBlankInput(raw)) {
     return { status: 'empty' };
   }
-  const num = typeof raw === 'number' ? raw : Number(String(raw).trim());
+  let num: number;
+  if (typeof raw === 'number') {
+    num = raw;
+  } else {
+    const trimmed = String(raw).trim();
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(trimmed)) {
+      return { status: 'invalid', error: '学年成绩必须为有效数字' };
+    }
+    num = Number(trimmed);
+  }
   if (!Number.isFinite(num)) {
     return { status: 'invalid', error: '学年成绩必须为有效数字' };
   }

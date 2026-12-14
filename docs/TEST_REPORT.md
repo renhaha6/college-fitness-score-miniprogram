@@ -19,7 +19,7 @@
 
 ### 1.3 Vitest 自动化单元测试与覆盖率
 - 命令：`npm run test:coverage`
-- 结果：**7 个测试文件、42 条测试用例全部通过（42/42 Passed，总耗时 ~484ms）**
+- 结果：**8 个测试文件、47 条测试用例全部通过（47/47 Passed，总耗时 ~509ms）**
 
 | 测试文件 | 用例数 | 状态 | 核心验证点 |
 |---|---:|---|---|
@@ -30,32 +30,38 @@
 | `tests/storage.test.ts` | 2 | PASS | v0→v1 Schema 自动迁移并丢弃脏数据、增删改查、跨学年对比、草稿恢复与清空全部本机数据 |
 | `tests/ad-config.test.ts` | 2 | PASS | 开发态全关闭且零伪造 ID、未达流量主资格/缺合法 ID/加载失败时静默降级隐藏 |
 | `tests/edge-cases.test.ts` | 5 | PASS | 四人群手算对账、BMI 半填提醒、长跑小数秒非零进位、反序能力区间归一化与未锁 BMI 约束、多目标（50~110）未舍入严格达标不变式、损坏 Storage 容错 |
+| `tests/regression-audit.test.ts` | 5 | PASS | 单边能力约束防 `±Infinity`、关闭附加分防待测加分泄漏、`59.95` 舍入边界不可达一致性、约束规范化与非法区间拦截、损坏部分历史记录/空白补丁/非十进制毕业输入/未知广告位容错 |
 
 **实际覆盖率摘要（v8）**：
-- 总核心模块行覆盖率：**87.86%**（函数覆盖率 **90.90%**）
-- `core/scoring/index.ts`：**96.83%** 语句 / **95.06%** 分支 / **100%** 函数
-- `core/prediction/index.ts`：**90.39%** 语句 / **83.68%** 分支 / **100%** 函数
-- `data/standards/`：**98.06%** 语句
-- `core/graduation/index.ts`：**81.89%** 语句 / **100%** 函数
-- `core/storage/index.ts`：**82.06%** 语句
-- `services/adConfig.ts`：**84.26%** 语句 / **100%** 函数
+- 总核心模块行覆盖率：**88.83%**（分支覆盖率 **82.82%** / 函数覆盖率 **88.23%**）
+- `core/scoring/index.ts`：**96.85%** 语句 / **95.12%** 分支 / **100%** 函数
+- `core/prediction/index.ts`：**91.52%** 语句 / **86.87%** 分支
+- `data/standards/`：**98.25%** 语句
+- `core/graduation/index.ts`：**81.74%** 语句 / **100%** 函数
+- `core/storage/index.ts`：**83.96%** 语句
+- `services/adConfig.ts`：**85.56%** 语句 / **100%** 函数
 
-### 1.4 小程序工程结构、SEO 与隐私静态检查
-- 命令：`npm run verify:project`
+### 1.4 Prettier 代码格式与小程序工程静态检查
+- 命令：`npm run format:check && npm run verify:project`
 - 结果：**全部通过**
+  - Prettier 全仓 `.ts / .json / .mjs` 格式检查 100% 通过；
   - `project.config.json` 配置合规（未包含私密或伪造 AppID，采用 `touristappid`）；
   - `app.json` 全部 8 个页面四件套（`.ts/.json/.wxml/.wxss`）与全部 `usingComponents` 路径完整；
-  - `tabBar` 4 导航项与 8 枚 81×81px PNG 图标齐全（单枚 < 1KB，远小于 40KB 上限）；
+  - 全部 3 个自定义组件均已配置 `"styleIsolation": "apply-shared"`，确保全局按钮与排版样式在微信运行时生效；
+  - `tabBar` 4 导航项与 8 枚 81×81px PNG 图标齐全（单枚 < 1KB，远小于 40KB 上限）；所有指向 tabBar 的 `<navigator>` 均声明 `open-type="switchTab"`；
   - `sitemap.json` 长度 996 字符（≤ 5120 字符限制），已明确禁止收录 `pages/history/index` 与 `pages/profile/index`；
-  - 隐私红线静态扫描通过：全目录零 `wx.login` / `wx.getUserProfile` / `wx.getLocation` / `wx.request` / `wx.uploadFile`；
-  - `miniprogram/` 源码总大小 **303.2 KB**（远低于微信小程序 2048 KB 主包限制）。
+  - 隐私红线与兼容性扫描通过：全目录零 `wx.login` / `wx.getUserProfile` / `wx.getLocation` / `wx.request` / `wx.uploadFile`，零 `inset:` WXSS 兼容性问题，`standard-detail` 朋友圈分享携带 `query`，`history` 已配置公开入口转发；
+  - `miniprogram/` 源码总大小 **322.7 KB**（远低于微信小程序 2048 KB 主包限制）。
 
 ---
 
-## 2. 自动化测试过程中发现并已修复的问题
+## 2. 自动化测试与深度代码审计过程中发现并已修复的问题
 
 1. **毕业成绩反推“赌四舍五入”隐患**：初版反推在均分 60、目标 50 时因 `39.9×0.5 + 60×0.5 = 49.95` 四舍五入为 `50.0`，返回了 `39.9`。现已修复为严格要求未舍入前精确满足 `≥ 目标分`（返回 `40.0`），并同步收紧了目标倒推引擎的达标判定（要求 `totalScoreRaw >= targetTotalScore`），避免不同院校修约差异导致学生踩线挂科。
-2. **本地存储 v0 迁移脏数据误迁移**：初版迁移对缺失 `totalScore` 的损坏对象误用 `?? 0` 转为 `0` 分记录。现已修复为严格校验 `typeof obj.totalScore === 'number'`，直接跳过损坏项。
+2. **本地存储 v0 迁移与脏数据校验漏洞**：初版迁移对缺失 `totalScore` 的损坏对象误用 `?? 0` 转为 `0` 分记录，且 `isValidRecordShape` 未校验 `testDate`/`createdAt`/`itemScores` 导致部分损坏记录在排序时触发 `TypeError`。现已全部加严校验并在 `updateHistoryRecord` 中阻止空白字符串覆盖有效字段。
+3. **倒推引擎单边能力约束 `±Infinity` 注入缺陷**：此前用户仅填下限或仅填上限（如仅填引体向上上限 12 次或 BMI 上限 25）时，`normalizeBounds` 产生的 `±Infinity` 会被写入候选状态并导致正向引擎校验失败（`isComplete: false`）。现已改为按各项目合法定义域裁剪并仅探测有限边界。
+4. **倒推引擎关闭附加分（`allowBonus: false`）泄漏与 `59.95` 舍入边界缺陷**：此前关闭附加分时若约束值超出 100 分基准，`buildAndVerifyPlan` 仍会从正向引擎带入附加分；且理论最高精确总分 `59.95` 舍入成 `60.0` 时单项目倒推误返 `status: 'feasible'` 且 `plans: []`。现已在校验阶段严格隔离待测项附加分并统一以未舍入精确分判定可达性。
+5. **微信小程序样式隔离、v2 按钮宽度、分享参数与交互提示修复**：为 3 个自定义组件补全 `"styleIsolation": "apply-shared"`；在 `app.wxss` 覆写 `style: v2` 按钮默认 `184px` 宽度；修正 `share-poster` 100+ 分与徽章重叠问题并补齐小程序码按配置绘制；为 `standard-detail` 朋友圈分享补全 `query`、为 `history` 补全 `onShareAppMessage` 与历史海报附加分还原、为 `target` / `graduation` 补全锁定项与自定义约束/目标行内错误提示；替换全部 `inset: 0` 为四向定位以兼容旧版 WebView。
 
 ---
 

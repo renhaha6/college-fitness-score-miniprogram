@@ -24,8 +24,9 @@ Component({
 
   observers: {
     'score, maxScore, tone': function (score: number, maxScore: number, tone: string) {
-      const safeMax = maxScore > 0 ? maxScore : 100;
-      const pct = Math.max(0, Math.min(100, (score / safeMax) * 100));
+      const safeScore = Number.isFinite(score) ? Math.max(0, score) : 0;
+      const safeMax = Number.isFinite(maxScore) && maxScore > 0 ? maxScore : 100;
+      const pct = Math.max(0, Math.min(100, (safeScore / safeMax) * 100));
       const colorMap: Record<string, string> = {
         excellent: '#059669',
         good: '#0284C7',
@@ -35,7 +36,7 @@ Component({
       };
       const ringColor = colorMap[tone] ?? '#10B981';
       this.setData({
-        scoreDisplay: score.toFixed(1),
+        scoreDisplay: safeScore.toFixed(1),
         ringStyle: `background: conic-gradient(${ringColor} ${pct}%, #E8EEF2 ${pct}% 100%);`,
       });
     },

@@ -1,8 +1,4 @@
-export type AdSlotKey =
-  | 'standardsBottom'
-  | 'calculatorResult'
-  | 'historyBottom'
-  | 'rewardedVideo';
+export type AdSlotKey = 'standardsBottom' | 'calculatorResult' | 'historyBottom' | 'rewardedVideo';
 
 export type AdSlotType = 'banner' | 'custom' | 'rewarded_video';
 
@@ -65,7 +61,8 @@ export interface AdSlotState {
   shouldRender: boolean;
   unitId: string;
   type: AdSlotType;
-  reason?: 'master_disabled' | 'not_qualified' | 'slot_disabled' | 'missing_unit_id' | 'load_failed';
+  reason?:
+    'master_disabled' | 'not_qualified' | 'slot_disabled' | 'missing_unit_id' | 'load_failed';
 }
 
 export function isValidWeChatAdUnitId(unitId: string): boolean {
@@ -81,6 +78,14 @@ export function resolveAdSlotState(
   hasLoadError = false
 ): AdSlotState {
   const slot = config.slots[slotKey];
+  if (!slot) {
+    return {
+      shouldRender: false,
+      unitId: '',
+      type: 'banner',
+      reason: 'slot_disabled',
+    };
+  }
   if (hasLoadError) {
     return {
       shouldRender: false,

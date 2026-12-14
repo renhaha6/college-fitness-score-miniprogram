@@ -76,6 +76,7 @@
         <switch checked="{{allowBonus}}" color="#059669" bindchange="onToggleBonus" />
       </view>
     </view>
+    <view wx:if="{{customTargetError}}" class="inline-err">{{customTargetError}}</view>
   </view>
 
   <!-- 倒推结果核心面板（置顶可视，改完输入即时看到方案变化） -->
@@ -85,6 +86,7 @@
       <text wx:if="{{prediction.status === 'feasible'}}" class="badge badge-excellent">目标可达</text>
       <text wx:elif="{{prediction.status === 'already_reached'}}" class="badge badge-good">已达目标</text>
       <text wx:elif="{{prediction.status === 'unreachable'}}" class="badge badge-fail">当前不可达</text>
+      <text wx:elif="{{prediction.status === 'invalid_request'}}" class="badge badge-fail">参数有误</text>
     </view>
 
     <view class="kpi-grid">
@@ -102,11 +104,40 @@
       </view>
     </view>
 
-    <!-- 状态 A：已达目标 -->
-    <view wx:if="{{prediction.status === 'already_reached'}}" class="status-box good">
-      <text class="status-title">已测项目贡献分已满足 {{targetScore}} 分目标</text>
-      <text class="status-body">{{prediction.remainingMandatoryReminder}}</text>
+    <!-- 状态 0：约束/目标参数无效 -->
+    <view wx:if="{{prediction.status === 'invalid_request'}}" class="status-box fail">
+      <text class="status-title">请修正输入参数</text>
+      <text class="status-body">{{prediction.error}}</text>
     </view>
+
+    <!-- 状态 A：已达目标 -->
+    <block wx:elif="{{prediction.status === 'already_reached'}}">
+      <view class="status-box good">
+        <text class="status-title">已测项目贡献分已满足 {{targetScore}} 分目标</text>
+        <text class="status-body">{{prediction.remainingMandatoryReminder}}</text>
+      </view>
+      <view class="plan-card" wx:if="{{planViews.length > 0}}" wx:for="{{planViews}}" wx:key="id" wx:for-item="plan">
+        <view class="plan-head">
+          <view class="plan-title-wrap">
+            <text class="plan-title">{{plan.title}}</text>
+            <text class="plan-desc">{{plan.description}}</text>
+          </view>
+          <view class="plan-badge-col">
+            <text class="plan-verified tabular-num">核验 {{plan.verifiedTotalText}} 分</text>
+          </view>
+        </view>
+        <view class="plan-item-row" wx:for="{{plan.items}}" wx:key="key" wx:for-item="it">
+          <view class="plan-item-left">
+            <text class="plan-item-name">{{it.name}}</text>
+            <text class="plan-item-req">{{it.requirementText}}</text>
+          </view>
+          <view class="plan-item-right">
+            <text class="plan-item-score tabular-num">{{it.standardScore}}分</text>
+            <text class="plan-item-contrib tabular-num">贡献 {{it.contributionText}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
 
     <!-- 状态 B：目标不可达 -->
     <view wx:elif="{{prediction.status === 'unreachable'}}" class="status-box fail">
@@ -268,6 +299,7 @@
             bindinput="onLockedFieldInput"
           />
         </view>
+        <view wx:if="{{lockedErrors[item.key]}}" class="inline-err">{{lockedErrors[item.key]}}</view>
       </view>
 
       <!-- 待倒推：可选展开能力范围/预期成绩 -->
@@ -315,6 +347,7 @@
               />
             </view>
           </view>
+          <view wx:if="{{constraintErrors[item.key]}}" class="inline-err">{{constraintErrors[item.key]}}</view>
           <text class="clear-constraint-btn" data-key="{{item.key}}" bindtap="onClearConstraint">清除此项约束</text>
         </view>
       </view>

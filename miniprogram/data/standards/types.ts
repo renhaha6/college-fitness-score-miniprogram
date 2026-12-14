@@ -2,11 +2,7 @@ export type Gender = 'male' | 'female';
 
 export type GradeGroup = 'freshman_sophomore' | 'junior_senior';
 
-export type DemographicKey =
-  | 'male_y12'
-  | 'male_y34'
-  | 'female_y12'
-  | 'female_y34';
+export type DemographicKey = 'male_y12' | 'male_y34' | 'female_y12' | 'female_y34';
 
 /**
  * 大学阶段 7 个评分组（其中力量项和耐力项按性别区分具体项目名称）

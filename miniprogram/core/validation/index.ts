@@ -342,11 +342,7 @@ export function validateEndurance(
   return { status: 'valid', value: totalSeconds, normalizedValue: normalized, warning };
 }
 
-export function formatItemValue(
-  itemKey: StandardItemKey,
-  value: number,
-  gender: Gender
-): string {
+export function formatItemValue(itemKey: StandardItemKey, value: number, gender: Gender): string {
   switch (itemKey) {
     case 'bmi':
       return `${roundTo(value, 1).toFixed(1)}`;

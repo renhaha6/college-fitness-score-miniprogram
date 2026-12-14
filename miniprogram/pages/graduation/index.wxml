@@ -125,7 +125,8 @@
       />
     </view>
 
-    <view wx:if="{{reverseResult && reverseResult.valid}}" class="rev-result {{reverseResult.reachable ? 'ok' : 'bad'}}">
+    <view wx:if="{{customReverseError}}" class="err-box">{{customReverseError}}</view>
+    <view wx:elif="{{reverseResult && reverseResult.valid}}" class="rev-result {{reverseResult.reachable ? 'ok' : 'bad'}}">
       <view class="rev-main-row">
         <text class="rev-label">毕业当年至少需要：</text>
         <text class="rev-score tabular-num">

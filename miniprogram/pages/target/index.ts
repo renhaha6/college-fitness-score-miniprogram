@@ -4,6 +4,7 @@ import {
   PredictionResult,
   predictTargetScore,
 } from '../../core/prediction/index';
+import { calculateFitnessScore } from '../../core/scoring/index';
 import {
   RawFitnessInput,
   parseTimeStringToSeconds,
@@ -79,20 +80,40 @@ function createEmptyLockFlags(): Record<StandardItemKey, boolean> {
   };
 }
 
-function parseConstraintNum(itemKey: StandardItemKey, raw: string): number | undefined {
+function parseConstraintNum(
+  itemKey: StandardItemKey,
+  raw: string
+): { value?: number; error?: string } {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return undefined;
+    return {};
   }
   if (itemKey === 'endurance') {
     const secs = parseTimeStringToSeconds(trimmed);
-    return secs !== null ? secs : undefined;
+    if (secs === null) {
+      return { error: `长跑时间格式无效，请输入如 3:55 或 4'10"` };
+    }
+    return { value: secs };
+  }
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(trimmed)) {
+    return { error: '请输入有效数字' };
   }
   const num = Number(trimmed);
-  return Number.isFinite(num) ? num : undefined;
+  if (!Number.isFinite(num)) {
+    return { error: '请输入有效数字' };
+  }
+  return { value: num };
 }
 
-function buildLockedInput(form: LockedForm, lockedMap: Record<StandardItemKey, boolean>): RawFitnessInput {
+function formatScoreSmart(val: number): string {
+  const oneDec = Math.round(val * 10) / 10;
+  return Math.abs(val - oneDec) > 1e-6 ? val.toFixed(2) : val.toFixed(1);
+}
+
+function buildLockedInput(
+  form: LockedForm,
+  lockedMap: Record<StandardItemKey, boolean>
+): RawFitnessInput {
   const input: RawFitnessInput = {};
   if (lockedMap.bmi) {
     input.heightCm = form.heightCm;
@@ -120,20 +141,31 @@ function buildLockedInput(form: LockedForm, lockedMap: Record<StandardItemKey, b
   return input;
 }
 
-function buildConstraintsPayload(
-  map: ConstraintFormMap
-): Partial<Record<StandardItemKey, ItemConstraint>> {
-  const result: Partial<Record<StandardItemKey, ItemConstraint>> = {};
+function buildConstraintsPayload(map: ConstraintFormMap): {
+  constraints: Partial<Record<StandardItemKey, ItemConstraint>>;
+  errors: Record<StandardItemKey, string>;
+} {
+  const constraints: Partial<Record<StandardItemKey, ItemConstraint>> = {};
+  const errors = {} as Record<StandardItemKey, string>;
   for (const key of ALL_STANDARD_ITEM_KEYS) {
     const entry = map[key];
-    const expectedValue = parseConstraintNum(key, entry.expectedText);
-    const minNumeric = parseConstraintNum(key, entry.minText);
-    const maxNumeric = parseConstraintNum(key, entry.maxText);
-    if (expectedValue !== undefined || minNumeric !== undefined || maxNumeric !== undefined) {
-      result[key] = { expectedValue, minNumeric, maxNumeric };
+    const expParsed = parseConstraintNum(key, entry.expectedText);
+    const minParsed = parseConstraintNum(key, entry.minText);
+    const maxParsed = parseConstraintNum(key, entry.maxText);
+    errors[key] = expParsed.error ?? minParsed.error ?? maxParsed.error ?? '';
+    if (
+      expParsed.value !== undefined ||
+      minParsed.value !== undefined ||
+      maxParsed.value !== undefined
+    ) {
+      constraints[key] = {
+        expectedValue: expParsed.value,
+        minNumeric: minParsed.value,
+        maxNumeric: maxParsed.value,
+      };
     }
   }
-  return result;
+  return { constraints, errors };
 }
 
 interface PlanView {
@@ -189,12 +221,15 @@ Page({
     ],
     targetScore: 60,
     customTargetInput: '',
+    customTargetError: '',
     allowBonus: true,
     hasCalcDraft: false,
     lockedMap: createEmptyLockFlags(),
     priorityMap: createEmptyLockFlags(),
     form: { ...EMPTY_LOCKED_FORM } as LockedForm,
     constraints: createEmptyConstraints(),
+    lockedErrors: {} as Record<StandardItemKey, string>,
+    constraintErrors: {} as Record<StandardItemKey, string>,
     itemMetaList: [] as Array<{
       key: StandardItemKey;
       name: string;
@@ -233,15 +268,15 @@ Page({
     const draft = getStorageManager().getDraft();
     const hasDraft = Boolean(
       draft &&
-        Object.values(draft.input).some((v) => {
-          if (v === null || v === undefined || v === '') {
-            return false;
-          }
-          if (typeof v === 'object') {
-            return Boolean(v.minutes || v.seconds);
-          }
-          return true;
-        })
+      Object.values(draft.input).some((v) => {
+        if (v === null || v === undefined || v === '') {
+          return false;
+        }
+        if (typeof v === 'object') {
+          return Boolean(v.minutes || v.seconds);
+        }
+        return true;
+      })
     );
     this.setData({ hasCalcDraft: hasDraft });
   },
@@ -279,13 +314,42 @@ Page({
   },
 
   recalculate() {
-    const { gender, gradeGroup, targetScore, allowBonus, form, lockedMap, priorityMap, constraints } =
-      this.data;
+    const {
+      gender,
+      gradeGroup,
+      targetScore,
+      allowBonus,
+      form,
+      lockedMap,
+      priorityMap,
+      constraints,
+    } = this.data;
 
     const lockedKeys = ALL_STANDARD_ITEM_KEYS.filter((k) => lockedMap[k]);
     const priorityItems = ALL_STANDARD_ITEM_KEYS.filter((k) => !lockedMap[k] && priorityMap[k]);
     const lockedInput = buildLockedInput(form, lockedMap);
-    const constraintPayload = buildConstraintsPayload(constraints);
+    const { constraints: constraintPayload, errors: constraintErrors } =
+      buildConstraintsPayload(constraints);
+
+    // 校验已锁定项的输入有效性，避免静默忽略无效/未填满的锁定项
+    const lockedCheck = calculateFitnessScore(lockedInput, gender, gradeGroup);
+    const lockedErrors = {} as Record<StandardItemKey, string>;
+    for (const key of ALL_STANDARD_ITEM_KEYS) {
+      if (!lockedMap[key]) {
+        lockedErrors[key] = '';
+        continue;
+      }
+      const detail = lockedCheck.items[key];
+      if (detail.status === 'invalid') {
+        lockedErrors[key] = `${detail.error ?? '输入无效'}（当前暂按待倒推处理）`;
+      } else if (detail.status === 'untested') {
+        lockedErrors[key] = detail.warning
+          ? `${detail.warning}（补全后生效）`
+          : '请输入有效实测成绩，留空将暂按待倒推处理';
+      } else {
+        lockedErrors[key] = '';
+      }
+    }
 
     const prediction = predictTargetScore({
       gender,
@@ -300,14 +364,16 @@ Page({
 
     this.setData({
       prediction,
+      lockedErrors,
+      constraintErrors,
       planViews: prediction.plans.map(formatPlanForView),
       maxPlanView: prediction.maxAchievablePlan
         ? formatPlanForView(prediction.maxAchievablePlan)
         : null,
       lockedTotalText: prediction.lockedTotalScore.toFixed(1),
-      neededText: prediction.neededContribution.toFixed(1),
-      theoreticalMaxText: prediction.theoreticalMaxTotal.toFixed(1),
-      shortfallText: prediction.shortfall.toFixed(1),
+      neededText: formatScoreSmart(prediction.neededContribution),
+      theoreticalMaxText: formatScoreSmart(prediction.theoreticalMaxTotal),
+      shortfallText: formatScoreSmart(prediction.shortfall),
     });
   },
 
@@ -389,6 +455,7 @@ Page({
 
   onSelectGender(e: WechatMiniprogram.TouchEvent) {
     const gender = e.currentTarget.dataset.gender as Gender;
+    getStorageManager().saveUserPreference({ gender, gradeGroup: this.data.gradeGroup });
     this.setData({ gender }, () => {
       this.refreshItemMeta();
       this.recalculate();
@@ -397,6 +464,7 @@ Page({
 
   onSelectGradeGroup(e: WechatMiniprogram.TouchEvent) {
     const gradeGroup = e.currentTarget.dataset.group as GradeGroup;
+    getStorageManager().saveUserPreference({ gender: this.data.gender, gradeGroup });
     this.setData({ gradeGroup }, () => {
       this.refreshItemMeta();
       this.recalculate();
@@ -405,16 +473,34 @@ Page({
 
   onSelectTargetPreset(e: WechatMiniprogram.TouchEvent) {
     const score = Number(e.currentTarget.dataset.score);
-    this.setData({ targetScore: score, customTargetInput: '' }, () => this.recalculate());
+    this.setData({ targetScore: score, customTargetInput: '', customTargetError: '' }, () =>
+      this.recalculate()
+    );
   },
 
   onCustomTargetInput(e: WechatMiniprogram.Input) {
     const val = e.detail.value;
-    const num = Number(val);
-    this.setData({ customTargetInput: val });
-    if (val.trim() !== '' && Number.isFinite(num) && num >= 0 && num <= 120) {
-      this.setData({ targetScore: num }, () => this.recalculate());
+    const trimmed = val.trim();
+    if (trimmed === '') {
+      this.setData({ customTargetInput: val, customTargetError: '' });
+      return;
     }
+    const num = Number(trimmed);
+    if (
+      !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(trimmed) ||
+      !Number.isFinite(num) ||
+      num < 0 ||
+      num > 120
+    ) {
+      this.setData({
+        customTargetInput: val,
+        customTargetError: '自定义目标总分须在 0 ~ 120 分之间',
+      });
+      return;
+    }
+    this.setData({ customTargetInput: val, customTargetError: '', targetScore: num }, () =>
+      this.recalculate()
+    );
   },
 
   onToggleBonus(e: WechatMiniprogram.SwitchChange) {
@@ -490,6 +576,7 @@ Page({
         constraints: createEmptyConstraints(),
         targetScore: 60,
         customTargetInput: '',
+        customTargetError: '',
         allowBonus: true,
       },
       () => this.recalculate()

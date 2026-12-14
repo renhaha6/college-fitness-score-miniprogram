@@ -95,7 +95,8 @@ export const ITEM_SLUG_MAP: Record<
     itemKey: 'sitAndReach',
     title: '坐位体前屈',
     seoTitle: '大学生坐位体前屈评分标准',
-    description: '坐位体前屈占大学体测总分 10%，支持负数实测值记录，大一大二男生 10 分档最低至 -1.3cm。',
+    description:
+      '坐位体前屈占大学体测总分 10%，支持负数实测值记录，大一大二男生 10 分档最低至 -1.3cm。',
   },
   standingLongJump: {
     itemKey: 'standingLongJump',
@@ -108,33 +109,38 @@ export const ITEM_SLUG_MAP: Record<
     title: '引体向上（男）',
     seoTitle: '大学生引体向上评分标准',
     defaultGender: 'male',
-    description: '引体向上为男生必测与加分项，权重 10%，超过 100 分基准可额外获得最高 10 分附加分。',
+    description:
+      '引体向上为男生必测与加分项，权重 10%，超过 100 分基准可额外获得最高 10 分附加分。',
   },
   sitUps: {
     itemKey: 'strength',
     title: '1分钟仰卧起坐（女）',
     seoTitle: '大学生仰卧起坐评分标准',
     defaultGender: 'female',
-    description: '1分钟仰卧起坐为女生必测与加分项，权重 10%，超过 100 分基准可获得最高 10 分附加分。',
+    description:
+      '1分钟仰卧起坐为女生必测与加分项，权重 10%，超过 100 分基准可获得最高 10 分附加分。',
   },
   run1000m: {
     itemKey: 'endurance',
     title: '1000米跑（男）',
     seoTitle: '大学生1000米评分标准',
     defaultGender: 'male',
-    description: '1000米跑为男生高权重与加分项，权重 20%，快于 100 分基准可额外获得最高 10 分附加分。',
+    description:
+      '1000米跑为男生高权重与加分项，权重 20%，快于 100 分基准可额外获得最高 10 分附加分。',
   },
   run800m: {
     itemKey: 'endurance',
     title: '800米跑（女）',
     seoTitle: '大学生800米评分标准',
     defaultGender: 'female',
-    description: '800米跑为女生高权重与加分项，权重 20%，快于 100 分基准可额外获得最高 10 分附加分。',
+    description:
+      '800米跑为女生高权重与加分项，权重 20%，快于 100 分基准可额外获得最高 10 分附加分。',
   },
   bonus: {
     itemKey: 'bonus',
     title: '附加分加分标准',
     seoTitle: '大学生体测加分标准',
-    description: '大学阶段男生加分项为引体向上与1000米跑，女生为1分钟仰卧起坐与800米跑，单项最高加10分、总计最高加20分。',
+    description:
+      '大学阶段男生加分项为引体向上与1000米跑，女生为1分钟仰卧起坐与800米跑，单项最高加10分、总计最高加20分。',
   },
 };
