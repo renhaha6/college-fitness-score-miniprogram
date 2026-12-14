@@ -50,8 +50,15 @@
   - 全部 3 个自定义组件均已配置 `"styleIsolation": "apply-shared"`，确保全局按钮与排版样式在微信运行时生效；
   - `tabBar` 4 导航项与 8 枚 81×81px PNG 图标齐全（单枚 < 1KB，远小于 40KB 上限）；所有指向 tabBar 的 `<navigator>` 均声明 `open-type="switchTab"`；
   - `sitemap.json` 长度 996 字符（≤ 5120 字符限制），已明确禁止收录 `pages/history/index` 与 `pages/profile/index`；
-  - 隐私红线与兼容性扫描通过：全目录零 `wx.login` / `wx.getUserProfile` / `wx.getLocation` / `wx.request` / `wx.uploadFile`，零 `inset:` WXSS 兼容性问题，`standard-detail` 朋友圈分享携带 `query`，`history` 已配置公开入口转发；
-  - `miniprogram/` 源码总大小 **322.7 KB**（远低于微信小程序 2048 KB 主包限制）。
+  - 隐私红线与兼容性扫描通过：全目录零 `wx.login` / `wx.getUserProfile` / `wx.getLocation` / `wx.request` / `wx.uploadFile`，零 `inset:` WXSS 兼容性问题，零 WXML `<text>` 字面换行偏移，`standard-detail` 朋友圈分享携带 `query`，`history` 已配置公开入口转发；
+  - `miniprogram/` 源码总大小 **325.1 KB**（远低于微信小程序 2048 KB 主包限制）。
+
+### 1.5 微信开发者工具实际编译、运行与渲染截图验证
+- 环境：macOS 微信开发者工具（基础库 `WeChatLib 3.18.2`，iPhone 17 模拟器 `402×694`，使用开发者本机测试号临时挂载于 `.gitignore` 忽略的 `project.private.config.json`，测试完成后已清除且未写入仓库）；
+- 结果：**全部 8 个页面、保存/编辑弹窗、Canvas 2D 分享海报均成功编译并正常渲染，控制台 0 Error / 0 Warning**；
+  - 实时算分验证：首页录入男生大一大二 7 项完整成绩（含引体 21 次与 1000m `3'05"` 附加分）实时输出 `96.5` 分（标准分 `91.5` + 附加分 `+5`、优秀），保存至本机历史后在 `pages/history/index` 与 `pages/profile/index` 正常呈现；
+  - Canvas 2D 海报验证：成功导出完整 680×1020 成绩卡片，无上下裁切、无分值重叠、隐藏身高体重数值；
+  - 独立页面与专题参数验证：`pages/target/index`、`pages/standards/index`、`pages/standard-detail/index?item=run1000m`、`pages/standard-detail/index?item=bonus`、`pages/graduation/index`、`pages/history/index`、`pages/profile/index`、`pages/about/index` 均支持无前置状态直接访问。
 
 ---
 
@@ -61,17 +68,16 @@
 2. **本地存储 v0 迁移与脏数据校验漏洞**：初版迁移对缺失 `totalScore` 的损坏对象误用 `?? 0` 转为 `0` 分记录，且 `isValidRecordShape` 未校验 `testDate`/`createdAt`/`itemScores` 导致部分损坏记录在排序时触发 `TypeError`。现已全部加严校验并在 `updateHistoryRecord` 中阻止空白字符串覆盖有效字段。
 3. **倒推引擎单边能力约束 `±Infinity` 注入缺陷**：此前用户仅填下限或仅填上限（如仅填引体向上上限 12 次或 BMI 上限 25）时，`normalizeBounds` 产生的 `±Infinity` 会被写入候选状态并导致正向引擎校验失败（`isComplete: false`）。现已改为按各项目合法定义域裁剪并仅探测有限边界。
 4. **倒推引擎关闭附加分（`allowBonus: false`）泄漏与 `59.95` 舍入边界缺陷**：此前关闭附加分时若约束值超出 100 分基准，`buildAndVerifyPlan` 仍会从正向引擎带入附加分；且理论最高精确总分 `59.95` 舍入成 `60.0` 时单项目倒推误返 `status: 'feasible'` 且 `plans: []`。现已在校验阶段严格隔离待测项附加分并统一以未舍入精确分判定可达性。
-5. **微信小程序样式隔离、v2 按钮宽度、分享参数与交互提示修复**：为 3 个自定义组件补全 `"styleIsolation": "apply-shared"`；在 `app.wxss` 覆写 `style: v2` 按钮默认 `184px` 宽度；修正 `share-poster` 100+ 分与徽章重叠问题并补齐小程序码按配置绘制；为 `standard-detail` 朋友圈分享补全 `query`、为 `history` 补全 `onShareAppMessage` 与历史海报附加分还原、为 `target` / `graduation` 补全锁定项与自定义约束/目标行内错误提示；替换全部 `inset: 0` 为四向定位以兼容旧版 WebView。
+5. **微信小程序样式隔离、v2 按钮宽度、分享参数与交互提示修复**：为 3 个自定义组件补全 `"styleIsolation": "apply-shared"`；在 `app.wxss` 以更高特异性选择器（`button.btn-primary:not([size='mini'])` 等）覆写 `style: v2` 按钮默认 `184px` 宽度并统一等宽弹性按钮；修正 `share-poster` 100+ 分与徽章重叠问题、右对齐隐私副标题、改为 `aspectFit` 解决弹窗上下裁切并补齐小程序码按配置绘制；为 `standard-detail` 朋友圈分享补全 `query` 并加宽加分表“超额要求”列防止孤字“秒”折行；为 `history` 补全 `onShareAppMessage` 与历史海报附加分还原；修复 4 个页面共 8 处 WXML `<text>` 字面换行引起的基线偏移、修复二年制专升本“第一学年学年”重字、统一 `.card-title-main` 标题堆叠与输入间距，并在 `scripts/verify-project.mjs` 增加静态防回归扫描。
 
 ---
 
-## 3. 已知局限与未验证事项（必须真机回归，绝不虚报通过）
+## 3. 已知局限与仍需真机回归事项（绝不虚报通过）
 
-由于当前自动化执行环境受安全沙箱限制，**无法调用宿主机 `/Applications/wechatwebdevtools.app/Contents/MacOS/cli` 执行微信开发者工具 GUI 编译、真机预览或自动化截图**。以下项目尚未在微信客户端运行时实测，开发者导入微信开发者工具后**必须逐项人工实机验证**：
+虽然项目已在 **微信开发者工具桌面模拟器（`WeChatLib 3.18.2`，`402×694`）** 完成全部 8 个页面及 Canvas 2D 海报的编译、渲染与零报错交互验证，但以下依赖**真实 iOS / Android 微信客户端硬件与正式 AppID 后台环境**的事项尚未执行，开发者在提审前**必须逐项人工真机回归**：
 
-1. **微信开发者工具 TS 编译与 WXML/WXSS 渲染**：确认全部 8 个页面及 3 个自定义组件在微信开发者工具与真机正常编译渲染，无运行时警告；
-2. **iOS / Android 键盘与输入体验**：重点验证坐位体前屈 `+/-` 符号切换、长跑分秒双框切换、底部安全区 `env(safe-area-inset-bottom)` 及软键盘弹起时输入框不被遮挡；
-3. **Canvas 2D 成绩分享卡片导出与相册授权**：实测 `components/share-poster` 在真机上渲染清晰度、文字换行防溢出、`wx.canvasToTempFilePath` 导出 PNG 及 `wx.saveImageToPhotosAlbum` 拒绝后引导 `openSetting` 流程；
-4. **微信原生态分享卡片与长尾参数跳转**：实测从微信好友分享卡片进入 `/pages/standard-detail/index?item=run1000m`、`/pages/target/index`、`/pages/graduation/index` 等路径是否免前置状态直接可用；
-5. **微信搜一搜收录检测**：在开发者工具控制台开启 `checkSiteMap` 检查各页面收录命中提示，并在上线后通过公众平台核验真实收录状态；
-6. **流量主真实广告组件**：当前广告总开关为关闭态且无真实 `adunit-id`，开通流量主填入真实 ID 后需实机验证 Banner 渲染高度与断网报错降级。
+1. **真机多屏宽与系统字体适配**：在 iOS（WKWebView）与 Android（XWeb）实体机，尤其是较窄屏机型（如 320px / 375px iPhone SE）及放大系统字号模式下回归全部 8 个页面排版；
+2. **真机键盘与输入交互**：重点验证坐位体前屈 `+/-` 符号切换、长跑分秒双框切换、原生 `<input>` 占位符渲染、底部安全区 `env(safe-area-inset-bottom)` 及软键盘弹起时输入框不被遮挡；
+3. **真机 Canvas 2D 海报保存与相册授权**：实测真机 `wx.canvasToTempFilePath` 导出清晰度、`wx.saveImageToPhotosAlbum` 首次授权与拒绝后引导 `wx.openSetting` 重授权闭环；
+4. **真机微信好友转发与朋友圈分享参数回流**：实测从真实微信会话及朋友圈打开 `/pages/standard-detail/index?item=run1000m`、`/pages/standard-detail/index?item=bonus`、`/pages/target/index`、`/pages/graduation/index` 等全部专题与工具路径；
+5. **微信搜一搜收录与流量主真实广告组件**：正式绑定自有 AppID 发布上线后，在开发者工具确认 `checkSiteMap` 收录命中日志并在微信公众平台开启页面收录；待累计 UV 达标开通流量主并填入真实 `adunit-id` 后，真机验证 Banner 高度及断网加载失败静默降级。
